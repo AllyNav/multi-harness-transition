@@ -258,16 +258,16 @@ For each trial trajectory of $T$ turns, \texttt{eval/metrics.py} computes:
 
 \input{results/table_ablation.tex}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \IfFileExists{results/fig_ablation.pdf}{%
-  \includegraphics[width=\linewidth]{results/fig_ablation.pdf}%
+  \includegraphics[width=0.95\textwidth]{results/fig_ablation.pdf}%
 }{%
-  \fbox{\parbox{0.92\linewidth}{\centering\vspace{1.0cm}\textit{Placeholder: copy \texttt{fig\_ablation.pdf} from Google Colab run into \texttt{paper/results/}.}\vspace{1.0cm}}}%
+  \fbox{\parbox{0.92\textwidth}{\centering\vspace{1.0cm}\textit{Placeholder: copy \texttt{fig\_ablation.pdf} from Google Colab run into \texttt{paper/results/}.}\vspace{1.0cm}}}%
 }
-\caption{Ablation comparison across Pass@1, Verify-Before-Stop (VBS), and Read-Before-Write (RBW) under constant base LLM.}
+\caption{Ablation comparison across (a) Pass@1, Verify-Before-Stop (VBS), and Read-Before-Write (RBW), and (b) Mean Prose Tokens per turn and Long-Horizon Drift $\Delta_{\text{drift}}$ under a constant base LLM.}
 \label{fig:ablation}
-\end{figure}
+\end{figure*}
 
 Table~\ref{tab:ablation} and Figure~\ref{fig:ablation} summarize the empirical comparison across all six conditions. \textit{[Placeholder note: replace \texttt{paper/results/table\_ablation.tex} and add \texttt{paper/results/fig\_ablation.pdf} after executing \texttt{eval/colab\_eval.ipynb}.]}
 

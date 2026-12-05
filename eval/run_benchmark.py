@@ -4,9 +4,10 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
-from typing import List
+from typing import List, Set, Tuple
 
 from .conditions import ABLATION_CONDITIONS
 from .metrics import summarize_by_condition
@@ -65,16 +66,42 @@ def main(argv: list[str] | None = None) -> int:
         default="eval_results",
         help="Directory to save JSONL trajectories, summary.json, report.md, and table_ablation.tex.",
     )
+    p.add_argument(
+        "--resume",
+        action="store_true",
+        help="Resume from existing trajectories.jsonl in --output-dir, skipping completed trials.",
+    )
     args = p.parse_args(argv)
 
     tasks = get_tasks(args.tasks)
     output_dir = Path(args.output_dir)
     trials: List[TrialResult] = []
+    completed_keys: Set[Tuple[str, str]] = set()
     errors: List[str] = []
+
+    traj_file = output_dir / "trajectories.jsonl"
+    if args.resume and traj_file.is_file():
+        for raw_line in traj_file.read_text(encoding="utf-8").splitlines():
+            raw_line = raw_line.strip()
+            if not raw_line:
+                continue
+            try:
+                loaded = TrialResult.from_dict(json.loads(raw_line))
+                key = (loaded.condition_id, loaded.task_id)
+                if key not in completed_keys:
+                    trials.append(loaded)
+                    completed_keys.add(key)
+            except Exception as exc:
+                print(f"[eval] Warning: skipped malformed checkpoint line: {exc}", file=sys.stderr)
+        if trials:
+            print(f"[eval] Resumed {len(trials)} completed trial(s) from {traj_file}")
 
     try:
         for cond in args.conditions:
             for task in tasks:
+                if (cond, task.task_id) in completed_keys:
+                    print(f"[eval] Skipping {cond} | task={task.task_id} (already completed)")
+                    continue
                 print(f"[eval] Running {cond} | harness={args.harness} | task={task.task_id} ...")
                 try:
                     backend = _build_backend(args)

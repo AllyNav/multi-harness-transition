@@ -90,6 +90,163 @@ def _urlopen_json_with_retry(
     raise last_exc
 
 
+def _strip_think_blocks(text: str) -> str:
+    """Remove <think>...</think> reasoning blocks so visible prose metrics stay accurate."""
+    if not text or "<think>" not in text:
+        return text
+    return re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
+
+
+def _extract_fallback_tool_calls(
+    content: str, valid_tool_names: set[str]
+) -> tuple[str, List[ToolCallSpec]]:
+    """Parse <tool_call> XML tags or JSON tool blocks from content if the server left tool_calls empty."""
+    if not content:
+        return content, []
+
+    extracted: List[ToolCallSpec] = []
+
+    def _try_parse_obj(raw_json: str) -> Optional[ToolCallSpec]:
+        try:
+            obj = json.loads(raw_json.strip())
+        except Exception:
+            return None
+        if not isinstance(obj, dict):
+            return None
+        if "function" in obj and isinstance(obj["function"], dict):
+            obj = obj["function"]
+        name = obj.get("name")
+        if not isinstance(name, str) or (valid_tool_names and name not in valid_tool_names):
+            return None
+        args = obj.get("arguments", obj.get("parameters", {}))
+        if isinstance(args, str):
+            try:
+                args = json.loads(args)
+            except Exception:
+                args = {}
+        if not isinstance(args, dict):
+            args = {}
+        return ToolCallSpec(id=f"fallback_call_{len(extracted)}", name=name, arguments=args)
+
+    # 1. Hermes-style <tool_call>...</tool_call> blocks
+    if "<tool_call>" in content:
+        def _repl_xml(match: re.Match) -> str:
+            spec = _try_parse_obj(match.group(1))
+            if spec is not None:
+                extracted.append(spec)
+                return ""
+            return match.group(0)
+
+        cleaned = re.sub(r"<tool_call>\s*(.*?)\s*</tool_call>", _repl_xml, content, flags=re.DOTALL)
+        if extracted:
+            return cleaned.strip(), extracted
+
+    # 2. Fenced ```json ... ``` or ```tool_call ... ``` blocks
+    if "```" in content:
+        def _repl_fence(match: re.Match) -> str:
+            body = match.group(1).strip()
+            # Support either a single JSON dict or a list of dicts
+            if body.startswith("["):
+                try:
+                    arr = json.loads(body)
+                    if isinstance(arr, list):
+                        local_specs = []
+                        for item in arr:
+                            sp = _try_parse_obj(json.dumps(item))
+                            if sp is not None:
+                                local_specs.append(sp)
+                        if local_specs:
+                            for sp in local_specs:
+                                sp.id = f"fallback_call_{len(extracted)}"
+                                extracted.append(sp)
+                            return ""
+                except Exception:
+                    pass
+            spec = _try_parse_obj(body)
+            if spec is not None:
+                extracted.append(spec)
+                return ""
+            return match.group(0)
+
+        cleaned = re.sub(r"```(?:json|tool_call|python)?\s*(\{.*?\}|\[.*?\])\s*```", _repl_fence, content, flags=re.DOTALL)
+        if extracted:
+            return cleaned.strip(), extracted
+
+    # 3. Entire content is a bare JSON tool call object
+    stripped = content.strip()
+    if stripped.startswith("{") and stripped.endswith("}"):
+        spec = _try_parse_obj(stripped)
+        if spec is not None:
+            extracted.append(spec)
+            return "", extracted
+
+    return content, []
+
+
+def _normalize_openai_messages(messages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Normalize messages for strict OpenAI / vLLM Jinja chat templates.
+
+    - Keeps index-0 system prompt as role='system'.
+    - Converts any later PreInvocation system injection (index > 0) into a recency-edge
+      `<system-reminder>` attached to the trailing user/tool turn so vLLM chat templates
+      that forbid mid-conversation `system` roles never raise HTTP 400 while preserving
+      true recency-edge placement right before generation.
+    - Strips provider-specific keys (e.g., Gemini `thought_signature`) from `tool_calls`.
+    """
+    normalized: List[Dict[str, Any]] = []
+    for idx, m in enumerate(messages):
+        role = m.get("role", "user")
+        content = m.get("content") or ""
+
+        if role == "system" and idx > 0:
+            if not content:
+                continue
+            reminder = f"<system-reminder>\n{content}\n</system-reminder>"
+            if normalized and normalized[-1]["role"] in ("user", "tool"):
+                prev = normalized[-1].get("content") or ""
+                normalized[-1]["content"] = f"{prev}\n\n{reminder}" if prev else reminder
+            else:
+                normalized.append({"role": "user", "content": reminder})
+            continue
+
+        if role == "assistant":
+            entry: Dict[str, Any] = {"role": "assistant", "content": content}
+            raw_tcs = m.get("tool_calls") or []
+            if raw_tcs:
+                clean_tcs = []
+                for tc in raw_tcs:
+                    fn = tc.get("function") or {}
+                    clean_tcs.append(
+                        {
+                            "id": str(tc.get("id", f"call_{len(clean_tcs)}")),
+                            "type": "function",
+                            "function": {
+                                "name": str(fn.get("name", "")),
+                                "arguments": (
+                                    fn.get("arguments")
+                                    if isinstance(fn.get("arguments"), str)
+                                    else json.dumps(fn.get("arguments") or {})
+                                ),
+                            },
+                        }
+                    )
+                entry["tool_calls"] = clean_tcs
+            normalized.append(entry)
+        elif role == "tool":
+            normalized.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": str(m.get("tool_call_id", "call_0")),
+                    "name": str(m.get("name", "tool")),
+                    "content": content,
+                }
+            )
+        else:
+            normalized.append({"role": role, "content": content})
+
+    return normalized
+
+
 class OpenAICompatBackend:
     """Works with OpenAI API, OpenRouter, or a local vLLM server on Google Colab."""
 
@@ -98,7 +255,7 @@ class OpenAICompatBackend:
         model_name: str,
         api_key: Optional[str] = None,
         base_url: str = "https://api.openai.com/v1",
-        timeout: int = 120,
+        timeout: int = 180,
     ) -> None:
         self.model_name = model_name
         self.api_key = api_key or os.environ.get("OPENAI_API_KEY", "EMPTY")
@@ -111,12 +268,15 @@ class OpenAICompatBackend:
         tools: List[Dict[str, Any]],
         temperature: float = 0.0,
     ) -> ModelResponse:
+        clean_messages = _normalize_openai_messages(messages)
         payload: Dict[str, Any] = {
             "model": self.model_name,
-            "messages": messages,
+            "messages": clean_messages,
             "temperature": temperature,
         }
+        valid_tool_names: set[str] = set()
         if tools:
+            valid_tool_names = {str(t.get("name", "")) for t in tools if t.get("name")}
             payload["tools"] = [
                 {"type": "function", "function": t} for t in tools
             ]
@@ -134,7 +294,7 @@ class OpenAICompatBackend:
         data = _urlopen_json_with_retry(req, timeout=self.timeout)
 
         choice = data["choices"][0]["message"]
-        content = choice.get("content") or ""
+        content = _strip_think_blocks(choice.get("content") or "")
         tcalls: List[ToolCallSpec] = []
         for tc in choice.get("tool_calls") or []:
             fn = tc.get("function") or {}
@@ -150,6 +310,9 @@ class OpenAICompatBackend:
                     arguments=parsed_args,
                 )
             )
+
+        if not tcalls and content:
+            content, tcalls = _extract_fallback_tool_calls(content, valid_tool_names)
 
         usage = data.get("usage") or {}
         return ModelResponse(

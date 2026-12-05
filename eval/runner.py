@@ -141,6 +141,31 @@ class TrialResult:
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
 
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "TrialResult":
+        turns_raw = data.get("turns") or []
+        turns = [TurnRecord(**t) for t in turns_raw]
+        return cls(
+            task_id=str(data["task_id"]),
+            condition_id=str(data["condition_id"]),
+            target_harness=str(data["target_harness"]),
+            model_name=str(data.get("model_name", "unknown")),
+            passed=bool(data["passed"]),
+            hidden_test_output=str(data.get("hidden_test_output", "")),
+            changed_files=list(data.get("changed_files") or []),
+            gold_changed_files=list(data.get("gold_changed_files") or []),
+            diff_lines=int(data.get("diff_lines", 0)),
+            gold_diff_lines=int(data.get("gold_diff_lines", 1)),
+            total_turns=int(data.get("total_turns", len(turns))),
+            total_tool_calls=int(data.get("total_tool_calls", 0)),
+            total_input_tokens=int(data.get("total_input_tokens", 0)),
+            total_output_tokens=int(data.get("total_output_tokens", 0)),
+            wall_seconds=float(data.get("wall_seconds", 0.0)),
+            stop_gate_nudges=int(data.get("stop_gate_nudges", 0)),
+            harness_transitions=list(data.get("harness_transitions") or []),
+            turns=turns,
+        )
+
 
 def run_trial(
     task: EvalTask,
@@ -159,6 +184,7 @@ def run_trial(
     dirty_since_verify = False
     modified_files: List[str] = []
     continuation_used = False
+    initial_tool_nudge_used = False
     consecutive_verify_failures = 0
     stop_gate_nudges = 0
     harness_transitions: List[str] = []
@@ -212,8 +238,25 @@ def run_trial(
                 output_tokens=resp.output_tokens,
             )
 
-            # --- No tool calls -> Stop hook check ---
+            # --- No tool calls -> Turn-1 zero-action guard + Stop hook check ---
             if not resp.tool_calls:
+                total_tools_so_far = sum(len(t.tool_names) for t in turn_records)
+                if total_tools_so_far == 0 and not initial_tool_nudge_used:
+                    initial_tool_nudge_used = True
+                    rec.dirty_after_turn = dirty_since_verify
+                    turn_records.append(rec)
+                    messages.append(
+                        {
+                            "role": "user",
+                            "content": (
+                                "Proceed now by calling the workspace tools (`read_file`, "
+                                "`run_command`, `edit_file`, `write_file`) to inspect the files, "
+                                "apply the fix, and run the tests."
+                            ),
+                        }
+                    )
+                    continue
+
                 should_nudge = (
                     cfg.use_stop_verification_gate
                     and cfg.strictness == "strict"
