@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import os
+import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -94,8 +97,18 @@ class TrialSandbox:
 
     def run_command(self, cmd: str) -> ToolResult:
         try:
+            exec_cmd = cmd
+            if os.name == "nt":
+                # On Windows, `python3` often invokes the MS Store stub or fails;
+                # normalize leading/chained `python3 ` invocations to sys.executable.
+                py_exe = f'"{sys.executable}"'
+                exec_cmd = re.sub(
+                    r'(^|[;&|]\s*)python3(?=\s|$)',
+                    lambda m: f"{m.group(1)}{py_exe}",
+                    exec_cmd,
+                )
             proc = subprocess.run(
-                cmd,
+                exec_cmd,
                 shell=True,
                 cwd=self.root,
                 capture_output=True,
@@ -151,7 +164,7 @@ class TrialSandbox:
                 full.write_text(content, encoding="utf-8")
                 written.append(full)
 
-            res = self.run_command("python3 -m unittest discover -s tests -v")
+            res = self.run_command(f'"{sys.executable}" -m unittest discover -s tests -v')
             return res.ok, res.output
         finally:
             for p in written:

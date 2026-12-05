@@ -196,19 +196,23 @@ class GeminiBackend:
                 if parts:
                     contents.append({"role": "model", "parts": parts})
             elif role == "tool":
-                contents.append(
-                    {
-                        "role": "user",
-                        "parts": [
-                            {
-                                "functionResponse": {
-                                    "name": m.get("name", "tool"),
-                                    "response": {"result": text},
-                                }
-                            }
-                        ],
+                fn_resp_part = {
+                    "functionResponse": {
+                        "name": m.get("name", "tool"),
+                        "response": {"result": text},
                     }
-                )
+                }
+                # Gemini requires all functionResponse parts for a parallel tool-call
+                # turn to be grouped into a single user content turn.
+                if (
+                    contents
+                    and contents[-1].get("role") == "user"
+                    and contents[-1].get("parts")
+                    and "functionResponse" in contents[-1]["parts"][0]
+                ):
+                    contents[-1]["parts"].append(fn_resp_part)
+                else:
+                    contents.append({"role": "user", "parts": [fn_resp_part]})
             else:
                 contents.append({"role": "user", "parts": [{"text": text}]})
 

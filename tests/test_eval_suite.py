@@ -111,8 +111,9 @@ class TestEvalSuite(unittest.TestCase):
         md = render_markdown_table(summaries)
         tex = render_latex_table(summaries)
         self.assertIn("C5_adaptive", md)
-        self.assertIn("\\begin{table}", tex)
+        self.assertIn("\\begin{table*}", tex)
         self.assertIn("C5\\_adaptive", tex)
+        self.assertEqual(summaries[0].target_harness, "adaptive")
 
         with tempfile.TemporaryDirectory() as td:
             paths = write_eval_artifacts([res_adaptive], Path(td))

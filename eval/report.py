@@ -38,7 +38,7 @@ def render_latex_table(
     label: str = "tab:ablation",
 ) -> str:
     lines = [
-        "\\begin{table}[t]",
+        "\\begin{table*}[t]",
         "\\centering",
         "\\small",
         "\\begin{tabular}{llrrrrrr}",
@@ -59,7 +59,7 @@ def render_latex_table(
             "\\end{tabular}",
             f"\\caption{{{caption}}}",
             f"\\label{{{label}}}",
-            "\\end{table}",
+            "\\end{table*}",
         ]
     )
     return "\n".join(lines)

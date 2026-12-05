@@ -328,10 +328,15 @@ def run_trial(
         passed, hidden_output = sandbox.evaluate_hidden_tests()
         wall_seconds = round(time.time() - start_ts, 3)
 
+        reported_harness = (
+            "native"
+            if cfg.condition_id == "C0_native"
+            else ("adaptive" if cfg.adaptive_switching else target_harness)
+        )
         return TrialResult(
             task_id=task.task_id,
             condition_id=cfg.condition_id,
-            target_harness=target_harness,
+            target_harness=reported_harness,
             model_name=backend.model_name,
             passed=passed,
             hidden_test_output=hidden_output[:2000],
