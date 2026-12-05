@@ -96,13 +96,20 @@ def main(argv: list[str] | None = None) -> int:
         if trials:
             print(f"[eval] Resumed {len(trials)} completed trial(s) from {traj_file}")
 
+    total_planned = len(args.conditions) * len(tasks)
+    step_idx = 0
     try:
         for cond in args.conditions:
             for task in tasks:
+                step_idx += 1
                 if (cond, task.task_id) in completed_keys:
-                    print(f"[eval] Skipping {cond} | task={task.task_id} (already completed)")
+                    print(
+                        f"[eval {step_idx}/{total_planned}] Skipping {cond} | task={task.task_id} (already completed)"
+                    )
                     continue
-                print(f"[eval] Running {cond} | harness={args.harness} | task={task.task_id} ...")
+                print(
+                    f"[eval {step_idx}/{total_planned}] Running {cond} | harness={args.harness} | task={task.task_id} ..."
+                )
                 try:
                     backend = _build_backend(args)
                     res = run_trial(
@@ -121,8 +128,8 @@ def main(argv: list[str] | None = None) -> int:
 
                 status = "PASS" if res.passed else "FAIL"
                 print(
-                    f"       -> {status} | turns={res.total_turns} | diff={res.diff_lines}L | "
-                    f"nudges={res.stop_gate_nudges} | transitions={res.harness_transitions}"
+                    f"       -> {status} | {res.wall_seconds:.1f}s | turns={res.total_turns} | "
+                    f"diff={res.diff_lines}L | nudges={res.stop_gate_nudges} | transitions={res.harness_transitions}"
                 )
                 trials.append(res)
                 # Checkpoint artifacts incrementally so summary.json always reflects completed trials

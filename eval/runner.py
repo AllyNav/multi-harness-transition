@@ -294,30 +294,46 @@ def run_trial(
                 rec.tool_names.append(tname)
 
                 if tname == "read_file":
-                    path = str(args.get("path", ""))
-                    res = sandbox.read_file(path, args.get("start_line"), args.get("end_line"))
+                    path = str(args.get("path") or args.get("Path") or args.get("file_path") or "")
+                    res = sandbox.read_file(
+                        path,
+                        args.get("start_line") or args.get("StartLine"),
+                        args.get("end_line") or args.get("EndLine"),
+                    )
                     if res.ok and path:
                         rec.files_read.append(path)
                 elif tname == "edit_file":
-                    path = str(args.get("path", ""))
-                    res = sandbox.edit_file(
-                        path, str(args.get("target", "")), str(args.get("replacement", ""))
-                    )
+                    path = str(args.get("path") or args.get("Path") or args.get("file_path") or "")
+                    target_val = args.get("target")
+                    if target_val is None:
+                        target_val = args.get("Target", args.get("old_string", ""))
+                    repl_val = args.get("replacement")
+                    if repl_val is None:
+                        repl_val = args.get("Replacement", args.get("new_string", ""))
+                    res = sandbox.edit_file(path, str(target_val), str(repl_val))
                     if res.ok and path:
                         rec.files_edited.append(path)
                         dirty_since_verify = True
                         if path not in modified_files:
                             modified_files.append(path)
                 elif tname == "write_file":
-                    path = str(args.get("path", ""))
-                    res = sandbox.write_file(path, str(args.get("content", "")))
+                    path = str(args.get("path") or args.get("Path") or args.get("file_path") or "")
+                    content_val = args.get("content")
+                    if content_val is None:
+                        content_val = args.get("Content", "")
+                    res = sandbox.write_file(path, str(content_val))
                     if res.ok and path:
                         rec.files_edited.append(path)
                         dirty_since_verify = True
                         if path not in modified_files:
                             modified_files.append(path)
                 elif tname == "run_command":
-                    cmd = str(args.get("command", ""))
+                    cmd = str(
+                        args.get("command")
+                        or args.get("CommandLine")
+                        or args.get("cmd")
+                        or ""
+                    )
                     res = sandbox.run_command(cmd)
                     if common.is_verification_command(cmd):
                         rec.ran_verify_cmd = True
