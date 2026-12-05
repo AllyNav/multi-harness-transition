@@ -96,21 +96,34 @@ def main() -> None:
                 common.normalize_id(pipeline[2]),
             )
             escalate_after = max(1, int(adaptive_cfg.get("escalate_after", 2)))
+            explore_cap = int(adaptive_cfg.get("explore_cap", 5))
             stage = str(adaptive_cfg.get("stage", "explore"))
             failures = int(entry.get("consecutive_verify_failures", 0))
 
-            if code_mutated and stage == "explore" and active_hid != implement_h:
+            if stage == "explore" and not code_mutated:
+                entry["explore_tool_calls"] = int(entry.get("explore_tool_calls", 0)) + 1
+                changed = True
+
+            explore_calls = int(entry.get("explore_tool_calls", 0))
+            hit_explore_cap = explore_cap > 0 and explore_calls >= explore_cap
+
+            if (code_mutated or hit_explore_cap) and stage == "explore" and active_hid != implement_h:
                 binding = dict(binding)
                 adaptive_next = dict(adaptive_cfg)
                 adaptive_next["stage"] = "implement"
                 binding["adaptive"] = adaptive_next
+                trans_reason = (
+                    "Entered implementation phase (first code edit)"
+                    if code_mutated
+                    else f"Bounded exploration cap reached ({explore_calls} steps): transitioning to implementation phase"
+                )
                 common.record_transition(
                     state,
                     binding,
                     tkey,
                     from_harness=active_hid,
                     to_harness=implement_h,
-                    reason="Entered implementation phase (first code edit)",
+                    reason=trans_reason,
                 )
                 common.write_binding_to_state(state, scope, scope_key, binding)
                 changed = True

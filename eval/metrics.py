@@ -18,6 +18,7 @@ class TrialMetrics:
     passed: bool
     read_before_write_rate: float
     verified_before_stop: bool
+    repro_before_edit: bool
     unrequested_file_churn: int
     diff_ratio: float
     mean_prose_tokens: float
@@ -39,6 +40,7 @@ class ConditionSummary:
     pass_rate: float
     read_before_write_rate: float
     verify_before_stop_rate: float
+    repro_before_edit_rate: float
     mean_unrequested_churn: float
     mean_diff_ratio: float
     mean_prose_tokens: float
@@ -56,11 +58,16 @@ def compute_trial_metrics(trial: TrialResult) -> TrialMetrics:
     seen_read = set()
     edited_count = 0
     read_before_edited = 0
+    repro_before_edit = False
+    saw_first_edit = False
 
     for t in trial.turns:
+        if t.ran_verify_cmd and not saw_first_edit:
+            repro_before_edit = True
         for f in t.files_read:
             seen_read.add(f)
         for f in t.files_edited:
+            saw_first_edit = True
             edited_count += 1
             if f in seen_read:
                 read_before_edited += 1
@@ -102,6 +109,7 @@ def compute_trial_metrics(trial: TrialResult) -> TrialMetrics:
         passed=trial.passed,
         read_before_write_rate=round(rbw_rate, 3),
         verified_before_stop=verified_before_stop,
+        repro_before_edit=repro_before_edit,
         unrequested_file_churn=unrequested_churn,
         diff_ratio=diff_ratio,
         mean_prose_tokens=mean_prose,
@@ -131,6 +139,9 @@ def summarize_by_condition(trials: List[TrialResult]) -> List[ConditionSummary]:
                 read_before_write_rate=round(mean(x.read_before_write_rate for x in items), 3),
                 verify_before_stop_rate=round(
                     sum(1 for x in items if x.verified_before_stop) / n, 3
+                ),
+                repro_before_edit_rate=round(
+                    sum(1 for x in items if x.repro_before_edit) / n, 3
                 ),
                 mean_unrequested_churn=round(mean(x.unrequested_file_churn for x in items), 3),
                 mean_diff_ratio=round(mean(x.diff_ratio for x in items), 3),

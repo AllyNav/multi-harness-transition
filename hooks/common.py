@@ -404,11 +404,13 @@ def ensure_telemetry_entry(state: Dict[str, Any], tkey: str) -> Dict[str, Any]:
             "modified_files": [],
             "last_verify_cmd": "",
             "consecutive_verify_failures": 0,
+            "explore_tool_calls": 0,
             "transitions": [],
             "updated_at": 0,
         }
         telemetry[tkey] = entry
     entry.setdefault("consecutive_verify_failures", 0)
+    entry.setdefault("explore_tool_calls", 0)
     entry.setdefault("transitions", [])
     entry.setdefault("modified_files", [])
     entry.setdefault("dirty_since_verify", False)

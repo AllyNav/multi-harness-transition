@@ -12,16 +12,17 @@ from .runner import TrialResult
 
 def render_markdown_table(summaries: List[ConditionSummary]) -> str:
     header = (
-        "| Condition | Harness | N | Pass@1 | Read-Before-Write | Verify-Before-Stop | "
+        "| Condition | Harness | N | Pass@1 | RBW | VBS | Repro-Before-Edit | "
         "Diff Ratio | Mean Prose Tok | Drift Δ | Turns | Stop Nudges |"
     )
-    sep = "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
+    sep = "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
     rows = [header, sep]
     for s in summaries:
         rows.append(
             f"| `{s.condition_id}` | `{s.target_harness}` | {s.n_trials} | "
             f"{s.pass_rate * 100:.1f}% | {s.read_before_write_rate * 100:.1f}% | "
-            f"{s.verify_before_stop_rate * 100:.1f}% | {s.mean_diff_ratio:.2f}x | "
+            f"{s.verify_before_stop_rate * 100:.1f}% | {s.repro_before_edit_rate * 100:.1f}% | "
+            f"{s.mean_diff_ratio:.2f}x | "
             f"{s.mean_prose_tokens:.1f} | {s.mean_prose_drift_delta:+.1f} | "
             f"{s.mean_turns:.1f} | {s.total_stop_nudges} |"
         )

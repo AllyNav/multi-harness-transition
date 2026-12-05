@@ -172,8 +172,9 @@ def run_trial(
     condition_id: str,
     target_harness: str,
     backend: ModelBackend,
-    max_turns: int = 16,
+    max_turns: int = 24,
     temperature: float = 0.0,
+    explore_cap_turns: int = 5,
 ) -> TrialResult:
     """Execute one controlled trial of (task, condition, harness) in an isolated git sandbox."""
     cfg: ConditionConfig = build_condition(condition_id, target_harness)
@@ -360,15 +361,29 @@ def run_trial(
 
             # --- Phase-Adaptive Mid-Trajectory Harness Switching (C5_adaptive) ---
             if cfg.adaptive_switching:
-                if active_harness == "claude-code" and rec.files_edited:
+                explore_cap_hit = (
+                    active_harness == "claude-code"
+                    and explore_cap_turns > 0
+                    and turn_idx >= explore_cap_turns
+                )
+                if active_harness == "claude-code" and (rec.files_edited or explore_cap_hit):
                     prev = active_harness
                     active_harness = "codex-cli"
                     rec.harness_switched_to = active_harness
-                    harness_transitions.append(f"t{turn_idx}:{prev}->{active_harness}")
+                    trigger_tag = "edit" if rec.files_edited else f"cap{explore_cap_turns}"
+                    harness_transitions.append(f"t{turn_idx}:{prev}->{active_harness}({trigger_tag})")
+                    trans_reason = (
+                        "Entered implementation phase (first code edit)"
+                        if rec.files_edited
+                        else (
+                            f"Bounded exploration cap reached (turn {turn_idx}/{explore_cap_turns}): "
+                            "begin applying targeted code edits and running tests now"
+                        )
+                    )
                     pending_transition_msg = build_handoff_injection(
                         from_harness=prev,
                         to_harness=active_harness,
-                        reason="Entered implementation phase (first code edit)",
+                        reason=trans_reason,
                         modified_files=modified_files,
                         dirty_since_verify=dirty_since_verify,
                     )

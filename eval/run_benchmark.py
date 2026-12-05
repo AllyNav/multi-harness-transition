@@ -58,8 +58,20 @@ def main(argv: list[str] | None = None) -> int:
         default="codex-cli",
         help="Target harness for C1..C4 (e.g., claude-code, codex-cli, cursor-agent, aider, devin-swe).",
     )
-    p.add_argument("--tasks", nargs="*", default=None, help="Optional subset of task IDs.")
-    p.add_argument("--max-turns", type=int, default=16, help="Max agent turns per trial.")
+    p.add_argument(
+        "--harnesses",
+        nargs="+",
+        default=None,
+        help="Optional list of target harnesses to sweep (overrides --harness for cross-harness studies).",
+    )
+    p.add_argument("--tasks", nargs="*", default=None, help="Optional subset of task IDs (or 'core5' / 'full15').")
+    p.add_argument("--max-turns", type=int, default=24, help="Max agent turns per trial.")
+    p.add_argument(
+        "--explore-cap",
+        type=int,
+        default=5,
+        help="Max exploration turns in C5_adaptive before auto-switching to implementation (0=unbounded).",
+    )
     p.add_argument("--temperature", type=float, default=0.0, help="Sampling temperature.")
     p.add_argument(
         "--output-dir",
@@ -74,9 +86,10 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
 
     tasks = get_tasks(args.tasks)
+    target_harnesses = list(args.harnesses) if args.harnesses else [args.harness]
     output_dir = Path(args.output_dir)
     trials: List[TrialResult] = []
-    completed_keys: Set[Tuple[str, str]] = set()
+    completed_keys: Set[Tuple[str, str, str]] = set()
     errors: List[str] = []
 
     traj_file = output_dir / "trajectories.jsonl"
@@ -87,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             try:
                 loaded = TrialResult.from_dict(json.loads(raw_line))
-                key = (loaded.condition_id, loaded.task_id)
+                key = (loaded.condition_id, loaded.target_harness, loaded.task_id)
                 if key not in completed_keys:
                     trials.append(loaded)
                     completed_keys.add(key)
@@ -96,44 +109,52 @@ def main(argv: list[str] | None = None) -> int:
         if trials:
             print(f"[eval] Resumed {len(trials)} completed trial(s) from {traj_file}")
 
-    total_planned = len(args.conditions) * len(tasks)
+    total_planned = len(args.conditions) * len(target_harnesses) * len(tasks)
     step_idx = 0
     try:
         for cond in args.conditions:
-            for task in tasks:
-                step_idx += 1
-                if (cond, task.task_id) in completed_keys:
+            for harness_id in target_harnesses:
+                eff_harness = (
+                    "native"
+                    if cond == "C0_native"
+                    else ("adaptive" if cond == "C5_adaptive" else harness_id)
+                )
+                for task in tasks:
+                    step_idx += 1
+                    if (cond, eff_harness, task.task_id) in completed_keys:
+                        print(
+                            f"[eval {step_idx}/{total_planned}] Skipping {cond} | harness={eff_harness} | task={task.task_id} (already completed)"
+                        )
+                        continue
                     print(
-                        f"[eval {step_idx}/{total_planned}] Skipping {cond} | task={task.task_id} (already completed)"
+                        f"[eval {step_idx}/{total_planned}] Running {cond} | harness={harness_id} | task={task.task_id} ..."
                     )
-                    continue
-                print(
-                    f"[eval {step_idx}/{total_planned}] Running {cond} | harness={args.harness} | task={task.task_id} ..."
-                )
-                try:
-                    backend = _build_backend(args)
-                    res = run_trial(
-                        task=task,
-                        condition_id=cond,
-                        target_harness=args.harness,
-                        backend=backend,
-                        max_turns=args.max_turns,
-                        temperature=args.temperature,
-                    )
-                except Exception as exc:
-                    msg = f"{cond}/{task.task_id}: {exc}"
-                    errors.append(msg)
-                    print(f"       -> ERROR: {exc}", file=sys.stderr)
-                    continue
+                    try:
+                        backend = _build_backend(args)
+                        res = run_trial(
+                            task=task,
+                            condition_id=cond,
+                            target_harness=harness_id,
+                            backend=backend,
+                            max_turns=args.max_turns,
+                            temperature=args.temperature,
+                            explore_cap_turns=args.explore_cap,
+                        )
+                    except Exception as exc:
+                        msg = f"{cond}/{harness_id}/{task.task_id}: {exc}"
+                        errors.append(msg)
+                        print(f"       -> ERROR: {exc}", file=sys.stderr)
+                        continue
 
-                status = "PASS" if res.passed else "FAIL"
-                print(
-                    f"       -> {status} | {res.wall_seconds:.1f}s | turns={res.total_turns} | "
-                    f"diff={res.diff_lines}L | nudges={res.stop_gate_nudges} | transitions={res.harness_transitions}"
-                )
-                trials.append(res)
-                # Checkpoint artifacts incrementally so summary.json always reflects completed trials
-                write_eval_artifacts(trials, output_dir)
+                    status = "PASS" if res.passed else "FAIL"
+                    print(
+                        f"       -> {status} | {res.wall_seconds:.1f}s | turns={res.total_turns} | "
+                        f"diff={res.diff_lines}L | nudges={res.stop_gate_nudges} | transitions={res.harness_transitions}"
+                    )
+                    trials.append(res)
+                    completed_keys.add((res.condition_id, res.target_harness, res.task_id))
+                    # Checkpoint artifacts incrementally so summary.json always reflects completed trials
+                    write_eval_artifacts(trials, output_dir)
     finally:
         if trials:
             paths = write_eval_artifacts(trials, output_dir)

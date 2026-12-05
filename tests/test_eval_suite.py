@@ -212,6 +212,33 @@ class TestEvalSuite(unittest.TestCase):
             summary = json.loads((Path(td) / "summary.json").read_text(encoding="utf-8"))
             self.assertEqual([r["condition_id"] for r in summary], ["C0_native", "C4_full"])
 
+    def test_bounded_exploration_cap_and_15_task_catalog(self) -> None:
+        self.assertEqual(len(get_tasks(["core5"])), 5)
+        self.assertEqual(len(get_tasks(["full15"])), 15)
+
+        task = get_tasks(["T1_rate_limiter_window"])[0]
+
+        # Script a model that only reads on turns 1-2 (no edits yet) -> cap=2 forces transition!
+        def read_heavy_model(turn, _messages, _tools):
+            if turn in (1, 2):
+                return ModelResponse(
+                    content="",
+                    tool_calls=[
+                        ToolCallSpec(id=f"r{turn}", name="read_file", arguments={"path": "limiter/window.py"})
+                    ],
+                )
+            return ModelResponse(content="Done inspecting.", tool_calls=[])
+
+        res = run_trial(
+            task,
+            "C5_adaptive",
+            "codex-cli",
+            MockModelBackend(read_heavy_model),
+            max_turns=6,
+            explore_cap_turns=2,
+        )
+        self.assertTrue(any("claude-code->codex-cli(cap2)" in tr for tr in res.harness_transitions))
+
 
 if __name__ == "__main__":
     unittest.main()
