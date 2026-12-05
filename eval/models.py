@@ -345,7 +345,11 @@ class GeminiBackend:
     def _discover_available_model(self) -> Optional[str]:
         url = f"https://generativelanguage.googleapis.com/v1beta/models?key={self.api_key}"
         req = urllib.request.Request(url, method="GET")
-        data = _urlopen_json_with_retry(req, timeout=20, max_retries=1)
+        try:
+            data = _urlopen_json_with_retry(req, timeout=20, max_retries=1)
+        except Exception as exc:
+            print(f"[GeminiBackend] ListModels failed: {exc}", flush=True)
+            return None
         available = [
             m["name"].removeprefix("models/")
             for m in data.get("models", [])
