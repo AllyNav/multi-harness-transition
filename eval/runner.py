@@ -194,6 +194,11 @@ def run_trial(
                         "id": tc.id,
                         "type": "function",
                         "function": {"name": tc.name, "arguments": json.dumps(tc.arguments)},
+                        **(
+                            {"thought_signature": tc.thought_signature}
+                            if tc.thought_signature
+                            else {}
+                        ),
                     }
                     for tc in resp.tool_calls
                 ]

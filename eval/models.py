@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -22,6 +23,7 @@ class ToolCallSpec:
     id: str
     name: str
     arguments: Dict[str, Any]
+    thought_signature: Optional[str] = None
 
 
 @dataclass
@@ -51,11 +53,16 @@ def _estimate_tokens(text: str) -> int:
 RETRYABLE_HTTP_CODES = {429, 500, 502, 503, 504}
 
 
+def _redact_url(url: str) -> str:
+    return re.sub(r"([?&]key=)[^&]+", r"\1REDACTED", url)
+
+
 def _urlopen_json_with_retry(
     req: urllib.request.Request, timeout: int, max_retries: int = 4
 ) -> Dict[str, Any]:
     """Execute an HTTP JSON request with exponential backoff on rate limits / transient errors."""
     last_exc: Optional[Exception] = None
+    safe_url = _redact_url(req.full_url)
     for attempt in range(max_retries + 1):
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -71,14 +78,14 @@ def _urlopen_json_with_retry(
                 time.sleep(delay)
                 last_exc = RuntimeError(f"HTTP {exc.code}: {body_preview}")
                 continue
-            raise RuntimeError(f"HTTP {exc.code} from {req.full_url}: {body_preview}") from exc
+            raise RuntimeError(f"HTTP {exc.code} from {safe_url}: {body_preview}") from exc
         except urllib.error.URLError as exc:
             if attempt < max_retries:
                 delay = 2 ** (attempt + 1)
                 time.sleep(delay)
                 last_exc = exc
                 continue
-            raise RuntimeError(f"Network error calling {req.full_url}: {exc}") from exc
+            raise RuntimeError(f"Network error calling {safe_url}: {exc}") from exc
     assert last_exc is not None
     raise last_exc
 
@@ -192,7 +199,13 @@ class GeminiBackend:
                     fn = tc.get("function") or {}
                     args = fn.get("arguments", "{}")
                     parsed = json.loads(args) if isinstance(args, str) else args
-                    parts.append({"functionCall": {"name": fn.get("name"), "args": parsed}})
+                    fc_part: Dict[str, Any] = {
+                        "functionCall": {"name": fn.get("name"), "args": parsed}
+                    }
+                    sig = tc.get("thought_signature")
+                    if sig:
+                        fc_part["thoughtSignature"] = sig
+                    parts.append(fc_part)
                 if parts:
                     contents.append({"role": "model", "parts": parts})
             elif role == "tool":
@@ -242,15 +255,17 @@ class GeminiBackend:
         text_out: List[str] = []
         tcalls: List[ToolCallSpec] = []
         for idx, p in enumerate(parts):
-            if "text" in p:
+            if "text" in p and not p.get("thought"):
                 text_out.append(str(p["text"]))
             elif "functionCall" in p:
                 fc = p["functionCall"]
+                sig = p.get("thoughtSignature") or p.get("thought_signature")
                 tcalls.append(
                     ToolCallSpec(
                         id=f"gemini_call_{idx}",
                         name=str(fc.get("name", "")),
                         arguments=dict(fc.get("args") or {}),
+                        thought_signature=str(sig) if sig else None,
                     )
                 )
 
