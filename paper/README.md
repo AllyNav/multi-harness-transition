@@ -3,9 +3,11 @@
 This directory contains the complete, Overleaf- and arXiv-compatible LaTeX manuscript for **Harness Shift**.
 
 ## Files
-- `main.tex` — Two-column IEEE/arXiv-style paper covering the 3-layer decomposition, 7-Axis Harness DNA, runtime hooks, Context Handoff Boundaries, Phase-Adaptive Meta-Routing, and experimental methodology.
+- `main.tex` — Complete two-column IEEE/arXiv-style paper covering the 3-layer decomposition, 7-Axis Harness DNA, runtime hooks, Context Handoff Boundaries, Phase-Adaptive Meta-Routing, experimental methodology, and empirical 6-condition `gemini-2.5-flash` results (`RQ1`–`RQ3`).
 - `references.bib` — Verified BibTeX citations (`SWE-agent`, `SWE-bench`, `ReAct`, `Reflexion`, `Lost in the Middle`, `OpenHands`, `AutoCodeRover`, `Agentless`, `Toolformer`, `Aider`).
-- `results/table_ablation.tex` — Placeholder table matching `eval/report.py` output (`\label{tab:ablation}`).
+- `results/summary.json` — Merged 30-trial empirical summary (`C0_native` through `C5_adaptive` on `gemini-2.5-flash`).
+- `results/table_ablation.tex` — Publication-ready two-column booktabs ablation table (`\label{tab:ablation}`).
+- `results/fig_ablation.tex` — Native vector TikZ 2-panel ablation chart (`\label{fig:ablation}`) requiring zero external PDF figure dependencies.
 - `Makefile` — Targets for syncing Colab/local benchmark results and compiling `main.pdf`.
 
 ---

@@ -1,0 +1,101 @@
+% Auto-generated native vector 2-panel ablation chart (requires only tikz)
+\begin{tikzpicture}[font=\scriptsize]
+  % ---- Panel (a): Pass@1 and VBS (%) ----
+  \begin{scope}[xshift=0cm]
+    \node[font=\footnotesize\bfseries, anchor=south] at (3.3, 3.85) {(a) Resolution \& Verification Discipline (\%)};
+    % Gridlines & Y-axis (0..100 mapped to 0..3.2 cm)
+    \foreach \y/\lbl in {0/0, 0.64/20, 1.28/40, 1.92/60, 2.56/80, 3.20/100} {
+      \draw[gray!25, very thin] (0,\y) -- (6.6,\y);
+      \node[left, font=\tiny] at (-0.05,\y) {\lbl};
+    }
+    \draw[thick] (0,0) -- (6.6,0);
+    \draw[thick] (0,0) -- (0,3.35);
+    \node[rotate=90, anchor=south, font=\scriptsize] at (-0.65, 1.6) {Percentage (\%)};
+    % C0_native
+    \fill[blue!65!black!75] (0.22,0) rectangle (0.44,3.200);
+    \fill[orange!85!black!80] (0.44,0) rectangle (0.66,3.200);
+    \fill[green!55!black!75] (0.66,0) rectangle (0.88,3.200);
+    \node[below, font=\scriptsize] at (0.55, -0.05) {\texttt{C0}};
+    % C1_persona
+    \fill[blue!65!black!75] (1.32,0) rectangle (1.54,3.200);
+    \fill[orange!85!black!80] (1.54,0) rectangle (1.76,3.200);
+    \fill[green!55!black!75] (1.76,0) rectangle (1.98,3.200);
+    \node[below, font=\scriptsize] at (1.65, -0.05) {\texttt{C1}};
+    % C2_playbook
+    \fill[blue!65!black!75] (2.42,0) rectangle (2.64,3.200);
+    \fill[orange!85!black!80] (2.64,0) rectangle (2.86,2.560);
+    \fill[green!55!black!75] (2.86,0) rectangle (3.08,3.200);
+    \node[below, font=\scriptsize] at (2.75, -0.05) {\texttt{C2}};
+    % C3_counterweights
+    \fill[blue!65!black!75] (3.52,0) rectangle (3.74,2.560);
+    \fill[orange!85!black!80] (3.74,0) rectangle (3.96,1.920);
+    \fill[green!55!black!75] (3.96,0) rectangle (4.18,3.200);
+    \node[below, font=\scriptsize] at (3.85, -0.05) {\texttt{C3}};
+    % C4_full
+    \fill[blue!65!black!75] (4.62,0) rectangle (4.84,3.200);
+    \fill[orange!85!black!80] (4.84,0) rectangle (5.06,1.920);
+    \fill[green!55!black!75] (5.06,0) rectangle (5.28,3.200);
+    \node[below, font=\scriptsize] at (4.95, -0.05) {\texttt{C4}};
+    % C5_adaptive
+    \fill[blue!65!black!75] (5.72,0) rectangle (5.94,1.280);
+    \fill[orange!85!black!80] (5.94,0) rectangle (6.16,1.280);
+    \fill[green!55!black!75] (6.16,0) rectangle (6.38,3.200);
+    \node[below, font=\scriptsize] at (6.05, -0.05) {\texttt{C5}};
+    % Legend (a)
+    \fill[blue!65!black!75] (0.2, 3.48) rectangle (0.45, 3.63); \node[right, font=\tiny] at (0.48, 3.55) {Pass@1};
+    \fill[orange!85!black!80] (1.85, 3.48) rectangle (2.10, 3.63); \node[right, font=\tiny] at (2.13, 3.55) {VBS};
+    \fill[green!55!black!75] (3.20, 3.48) rectangle (3.45, 3.63); \node[right, font=\tiny] at (3.48, 3.55) {RBW (100\% all)};
+  \end{scope}
+
+  % ---- Panel (b): Mean Prose Tokens & Drift Delta ----
+  \begin{scope}[xshift=8.2cm]
+    \node[font=\footnotesize\bfseries, anchor=south] at (3.3, 3.85) {(b) Verbosity \& Long-Horizon Context Drift (Tokens)};
+    % Gridlines & Y-axis (0..250 mapped to 0..3.2 cm)
+    \foreach \y/\lbl in {0/0, 0.64/50, 1.28/100, 1.92/150, 2.56/200, 3.20/250} {
+      \draw[gray!25, very thin] (0,\y) -- (6.6,\y);
+      \node[left, font=\tiny] at (-0.05,\y) {\lbl};
+    }
+    \draw[thick] (0,0) -- (6.6,0);
+    \draw[thick] (0,0) -- (0,3.35);
+    \node[rotate=90, anchor=south, font=\scriptsize] at (-0.75, 1.6) {Tokens / Turn};
+    % C0_native
+    \fill[teal!75!black!80] (0.25,0) rectangle (0.53,2.982);
+    \fill[red!70!black!75] (0.57,0) rectangle (0.85,1.593);
+    \node[above, rotate=35, anchor=south west, font=\tiny, inner sep=0.5pt] at (0.31,3.022) {232.9};
+    \node[above, rotate=35, anchor=south west, font=\tiny, inner sep=0.5pt] at (0.63,1.633) {+124.5};
+    \node[below, font=\scriptsize] at (0.55, -0.05) {\texttt{C0}};
+    % C1_persona
+    \fill[teal!75!black!80] (1.35,0) rectangle (1.63,2.033);
+    \fill[red!70!black!75] (1.67,0) rectangle (1.95,1.868);
+    \node[above, rotate=35, anchor=south west, font=\tiny, inner sep=0.5pt] at (1.41,2.073) {158.8};
+    \node[above, rotate=35, anchor=south west, font=\tiny, inner sep=0.5pt] at (1.73,1.908) {+146.0};
+    \node[below, font=\scriptsize] at (1.65, -0.05) {\texttt{C1}};
+    % C2_playbook
+    \fill[teal!75!black!80] (2.45,0) rectangle (2.73,0.119);
+    \fill[red!70!black!75] (2.77,0) rectangle (3.05,0.234);
+    \node[above, rotate=35, anchor=south west, font=\tiny, inner sep=0.5pt] at (2.51,0.159) {9.3};
+    \node[above, rotate=35, anchor=south west, font=\tiny, inner sep=0.5pt] at (2.83,0.274) {+18.2};
+    \node[below, font=\scriptsize] at (2.75, -0.05) {\texttt{C2}};
+    % C3_counterweights
+    \fill[teal!75!black!80] (3.55,0) rectangle (3.83,0.465);
+    \fill[red!70!black!75] (3.87,0) rectangle (4.15,0.924);
+    \node[above, rotate=35, anchor=south west, font=\tiny, inner sep=0.5pt] at (3.61,0.505) {36.3};
+    \node[above, rotate=35, anchor=south west, font=\tiny, inner sep=0.5pt] at (3.93,0.964) {+72.2};
+    \node[below, font=\scriptsize] at (3.85, -0.05) {\texttt{C3}};
+    % C4_full
+    \fill[teal!75!black!80] (4.65,0) rectangle (4.93,0.036);
+    \fill[red!70!black!75] (4.97,0) rectangle (5.25,0.068);
+    \node[above, rotate=35, anchor=south west, font=\tiny, inner sep=0.5pt] at (4.71,0.076) {2.8};
+    \node[above, rotate=35, anchor=south west, font=\tiny, inner sep=0.5pt] at (5.03,0.108) {+5.3};
+    \node[below, font=\scriptsize] at (4.95, -0.05) {\texttt{C4}};
+    % C5_adaptive
+    \fill[teal!75!black!80] (5.75,0) rectangle (6.03,0.013);
+    \fill[red!70!black!75] (6.07,0) rectangle (6.35,0.027);
+    \node[above, rotate=35, anchor=south west, font=\tiny, inner sep=0.5pt] at (5.81,0.053) {1.0};
+    \node[above, rotate=35, anchor=south west, font=\tiny, inner sep=0.5pt] at (6.13,0.067) {+2.1};
+    \node[below, font=\scriptsize] at (6.05, -0.05) {\texttt{C5}};
+    % Legend (b)
+    \fill[teal!75!black!80] (1.3, 3.48) rectangle (1.55, 3.63); \node[right, font=\tiny] at (1.58, 3.55) {Mean Prose Tok};
+    \fill[red!70!black!75] (3.8, 3.48) rectangle (4.05, 3.63); \node[right, font=\tiny] at (4.08, 3.55) {Drift $\Delta_{\text{drift}}$};
+  \end{scope}
+\end{tikzpicture}

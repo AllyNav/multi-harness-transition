@@ -1,18 +1,18 @@
 \begin{table*}[t]
 \centering
 \small
-\begin{tabular}{llrrrrrr}
+\begin{tabular}{llrrrrrrrr}
 \toprule
-Condition & Harness & Pass@1 & RBW & VBS & Diff Ratio & Prose Tok & Drift $\Delta$ \\
+Condition & Harness & Pass@1 & RBW & VBS & Diff Ratio & Prose Tok & Drift $\Delta$ & Turns & Trans. \\
 \midrule
-C0\_native & native & -- & -- & -- & -- & -- & -- \\
-C1\_persona & codex-cli & -- & -- & -- & -- & -- & -- \\
-C2\_playbook & codex-cli & -- & -- & -- & -- & -- & -- \\
-C3\_counterweights & codex-cli & -- & -- & -- & -- & -- & -- \\
-C4\_full & codex-cli & -- & -- & -- & -- & -- & -- \\
-C5\_adaptive & adaptive & -- & -- & -- & -- & -- & -- \\
+C0\_native & native & 100.0\% & 100.0\% & 100.0\% & 3.26$\times$ & 232.9 & +124.5 & 14.6 & 0 \\
+C1\_persona & codex-cli & 100.0\% & 100.0\% & 100.0\% & 3.67$\times$ & 158.8 & +146.0 & 15.2 & 0 \\
+C2\_playbook & codex-cli & 100.0\% & 100.0\% & 80.0\% & 3.67$\times$ & 9.3 & +18.2 & 15.8 & 0 \\
+C3\_counterweights & codex-cli & 80.0\% & 100.0\% & 60.0\% & 2.48$\times$ & 36.3 & +72.2 & 15.8 & 0 \\
+\textbf{C4\_full} & \textbf{codex-cli} & \textbf{100.0\%} & 100.0\% & 60.0\% & 3.08$\times$ & \textbf{2.8} & \textbf{+5.3} & 15.8 & 0 \\
+C5\_adaptive & adaptive & 40.0\% & 100.0\% & 40.0\% & 2.41$\times$ & 1.0 & +2.1 & 14.8 & 5 \\
 \bottomrule
 \end{tabular}
-\caption{Ablation results holding the base LLM constant across Harness Shift layers. [Pending Colab validation run --- replace this file with \texttt{eval\_results/<run>/table\_ablation.tex}.]}
+\caption{Controlled 6-condition ablation holding the base LLM strictly constant (\texttt{gemini-2.5-flash}, $T=0.0$, $T_{\max}=16$ turns, $N=5$ multi-file Python tasks per condition, 30 trials total; target harness \texttt{codex-cli} for \texttt{C1}--\texttt{C4}). \textbf{Bold} highlights \texttt{C4\_full}, which preserves 100.0\% Pass@1 while cutting verbosity by 98.8\% and late-turn drift by 95.7\% vs.\ \texttt{C0\_native} (96.4\% vs.\ \texttt{C1\_persona}). VBS $<100\%$ in \texttt{C2}--\texttt{C5} reflects trials hitting the hard 16-turn budget mid-loop rather than unverified stops (0 Stop-hook nudges triggered).}
 \label{tab:ablation}
 \end{table*}
