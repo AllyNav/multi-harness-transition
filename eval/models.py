@@ -335,11 +335,39 @@ class GeminiBackend:
         api_key: Optional[str] = None,
         timeout: int = 120,
     ) -> None:
-        self.model_name = model_name
-        self.api_key = api_key or os.environ.get("GEMINI_API_KEY", "")
+        self.model_name = model_name.removeprefix("models/").strip()
+        self.api_key = (api_key or os.environ.get("GEMINI_API_KEY", "")).strip()
         if not self.api_key:
             raise ValueError("GEMINI_API_KEY is required for GeminiBackend.")
         self.timeout = timeout
+        self._resolved_fallback = False
+
+    def _discover_available_model(self) -> Optional[str]:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models?key={self.api_key}"
+        req = urllib.request.Request(url, method="GET")
+        data = _urlopen_json_with_retry(req, timeout=20, max_retries=1)
+        available = [
+            m["name"].removeprefix("models/")
+            for m in data.get("models", [])
+            if "generateContent" in (m.get("supportedGenerationMethods") or [])
+            and "gemini" in m.get("name", "")
+        ]
+        if not available:
+            return None
+        print(
+            f"[GeminiBackend] '{self.model_name}' returned 404. Available models: {available[:12]}",
+            flush=True,
+        )
+        want_pro = "pro" in self.model_name.lower()
+        for cand in available:
+            low = cand.lower()
+            if "tts" in low or "image" in low or "robotics" in low or "computer-use" in low:
+                continue
+            if want_pro and "pro" in low:
+                return cand
+            if not want_pro and "flash" in low and "lite" not in low:
+                return cand
+        return available[0]
 
     def generate(
         self,
@@ -415,7 +443,30 @@ class GeminiBackend:
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        data = _urlopen_json_with_retry(req, timeout=self.timeout)
+        try:
+            data = _urlopen_json_with_retry(req, timeout=self.timeout)
+        except RuntimeError as exc:
+            if "HTTP 404" in str(exc) and not self._resolved_fallback:
+                self._resolved_fallback = True
+                fallback = self._discover_available_model()
+                if fallback and fallback != self.model_name:
+                    print(f"[GeminiBackend] Switching model -> {fallback}", flush=True)
+                    self.model_name = fallback
+                    url = (
+                        f"https://generativelanguage.googleapis.com/v1beta/models/"
+                        f"{self.model_name}:generateContent?key={self.api_key}"
+                    )
+                    req = urllib.request.Request(
+                        url,
+                        data=json.dumps(body).encode("utf-8"),
+                        headers={"Content-Type": "application/json"},
+                        method="POST",
+                    )
+                    data = _urlopen_json_with_retry(req, timeout=self.timeout)
+                else:
+                    raise
+            else:
+                raise
 
         cand = (data.get("candidates") or [{}])[0]
         parts = (cand.get("content") or {}).get("parts") or []
