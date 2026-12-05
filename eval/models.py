@@ -58,7 +58,7 @@ def _redact_url(url: str) -> str:
 
 
 def _urlopen_json_with_retry(
-    req: urllib.request.Request, timeout: int, max_retries: int = 4
+    req: urllib.request.Request, timeout: int, max_retries: int = 5
 ) -> Dict[str, Any]:
     """Execute an HTTP JSON request with exponential backoff on rate limits / transient errors."""
     last_exc: Optional[Exception] = None
@@ -73,7 +73,8 @@ def _urlopen_json_with_retry(
                 body_preview = exc.read().decode("utf-8", errors="replace")[:500]
             except Exception:
                 pass
-            if exc.code in RETRYABLE_HTTP_CODES and attempt < max_retries:
+            is_daily_quota = exc.code == 429 and "per day" in body_preview.lower()
+            if exc.code in RETRYABLE_HTTP_CODES and not is_daily_quota and attempt < max_retries:
                 delay = 2 ** (attempt + 1)
                 time.sleep(delay)
                 last_exc = RuntimeError(f"HTTP {exc.code}: {body_preview}")
@@ -372,6 +373,8 @@ class GeminiBackend:
                     parts.append(fc_part)
                 if parts:
                     contents.append({"role": "model", "parts": parts})
+                else:
+                    contents.append({"role": "model", "parts": [{"text": "(no output)"}]})
             elif role == "tool":
                 fn_resp_part = {
                     "functionResponse": {
