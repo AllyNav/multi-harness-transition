@@ -273,6 +273,7 @@ class OpenAICompatBackend:
             "model": self.model_name,
             "messages": clean_messages,
             "temperature": temperature,
+            "max_tokens": 2048,
         }
         valid_tool_names: set[str] = set()
         if tools:
