@@ -1,23 +1,38 @@
 \documentclass[10pt,twocolumn]{article}
 
-\usepackage[margin=0.75in]{geometry}
+% Industry-standard IEEE / ACM / arXiv two-column typography and layout
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[letterpaper,top=0.75in,bottom=0.80in,left=0.68in,right=0.68in,columnsep=0.25in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
-\usepackage{hyperref}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{cite}
 \usepackage{xcolor}
 \usepackage{microtype}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric}
 \usepackage{listings}
 \usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{hyperref}
 
 \hypersetup{
   colorlinks=true,
-  linkcolor=blue!60!black,
-  citecolor=green!50!black,
-  urlcolor=blue!70!black
+  linkcolor=blue!55!black,
+  citecolor=green!45!black,
+  urlcolor=blue!65!black,
+  pdftitle={Harness Shift: Decoupling Cognitive Control Loops from Coding Agents via Declarative 7-Axis Specifications and Phase-Adaptive Runtime Switching},
+  pdfauthor={Arunav Ghosh}
 }
+
+% Compact, publication-grade section headers
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt plus 2pt minus 2pt}{4pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{7pt plus 1pt minus 1pt}{3pt plus 1pt}
 
 \lstset{
   basicstyle=\ttfamily\scriptsize,
@@ -26,11 +41,12 @@
   backgroundcolor=\color{gray!5}
 }
 
-\title{\textbf{Harness Shift: Decoupling Cognitive Control Loops from Coding Agents via Declarative 7-Axis Specifications and Phase-Adaptive Runtime Switching}}
+\title{\vspace{-0.8cm}\Large\textbf{Harness Shift: Decoupling Cognitive Control Loops from Coding Agents via Declarative 7-Axis Specifications and Phase-Adaptive Runtime Switching}}
 
 \author{
-  Arunav Ghosh \\
-  \texttt{https://github.com/AllyNav/antigravity-harness-shift}
+  \normalsize\textbf{Arunav Ghosh}\\
+  \small Independent Researcher\\
+  \small\url{https://github.com/AllyNav/antigravity-harness-shift}
 }
 
 \date{}
@@ -44,15 +60,18 @@ Why do autonomous software engineering agents built on frontier large language m
 We present \textbf{Harness Shift} (\texttt{harness-shift}), a declarative, hook-enforced meta-harness adapter that decouples an agent's cognitive control loop from its host model and native toolset. Harness Shift decomposes any coding harness along an orthogonal \textbf{7-Axis Harness DNA} schema paired with explicit \textbf{Host-Model Counterweights} and a canonical \textbf{Tool-Primitive Translation Layer}. To prevent behavioral drift over multi-turn trajectories, fail-open lifecycle hooks inject a compact ($\le 160$-token) \textbf{Runtime Kernel} at the recency edge on every \texttt{PreInvocation}, track dirty code edits via \texttt{PostToolUse}, and enforce bounded empirical verification at \texttt{Stop}. We further formalize a \textbf{Stateful Mid-Trajectory Handoff Protocol} (\texttt{transition}) using one-shot \textit{Context Handoff Boundaries} and a \textbf{Phase-Adaptive Meta-Routing} state machine (\texttt{explore} $\rightarrow$ \texttt{implement} $\rightarrow$ \texttt{recover}). Finally, we evaluate a reproducible 6-condition ablation suite (\texttt{C0\_native} through \texttt{C5\_adaptive}) holding the base LLM strictly constant (\texttt{gemini-2.5-flash}, $T=0.0$, 30 isolated git sandbox trials). Across five multi-file Python engineering benchmarks, naive persona prompting (\texttt{C1\_persona}) fails to hold its behavioral signature and drifts \emph{worse} than the native baseline ($\Delta_{\text{drift}} = +146.0$ vs.\ $+124.5$ tokens), whereas full Harness Shift (\texttt{C4\_full}) preserves 100.0\% Pass@1 and 100.0\% Read-Before-Write while cutting verbosity by 98.8\% ($232.9 \rightarrow 2.8$ prose tokens/turn) and suppressing late-turn drift by 95.7\% ($\Delta_{\text{drift}} = +5.3$). Dynamic phase-adaptive switching (\texttt{C5\_adaptive}) triggers 100\% mid-trajectory transitions and achieves the tightest diff ratio ($2.41\times$) and lowest drift ($+2.1$), while exposing a concrete exploration-phase turn-starvation failure mode under fixed 16-turn budgets.
 \end{abstract}
 
+\vspace{4pt}
+\noindent\textbf{Keywords:} Autonomous Coding Agents, Agent Harnesses, Runtime Lifecycle Hooks, Context Drift, Software Engineering Automation, Phase-Adaptive Routing.
+
 % ============================================================================
 \section{Introduction}
 \label{sec:intro}
 
-Autonomous coding agents---including Claude Code, OpenAI Codex CLI, Cursor Agent, Aider~\cite{aider2024}, and Devin/SWE-Agent~\cite{yang2024sweagent}---achieve markedly different engineering outcomes even when powered by frontier models of similar capability on static benchmarks~\cite{jimenez2024swebench}. Claude Code emphasizes incremental discovery, read-before-write discipline, and context isolation via subagents; Codex CLI prioritizes batched shell sweeps, atomic diffs, and silent test-fix loops; Aider separates high-level architectural design from mechanical patch generation; and SWE-Agent/Devin foregrounds reproduction-first failure isolation.
+Autonomous coding agents, including Claude Code, OpenAI Codex CLI, Cursor Agent, Aider~\cite{aider2024}, and Devin/SWE-Agent~\cite{yang2024sweagent}, achieve markedly different engineering outcomes even when powered by frontier models of similar capability on static benchmarks~\cite{jimenez2024swebench}. Claude Code emphasizes incremental discovery, read-before-write discipline, and context isolation via subagents; Codex CLI prioritizes batched shell sweeps, atomic diffs, and silent test-fix loops; Aider separates high-level architectural design from mechanical patch generation; and SWE-Agent/Devin foregrounds reproduction-first failure isolation.
 
-When users attempt to reproduce another agent's workflow inside a different host environment (such as Google Antigravity) using a surface prompt (e.g., \textit{``act like Codex and be concise''}), behavioral fidelity breaks down rapidly. Across long multi-turn trajectories, two failure modes dominate:
+When practitioners attempt to reproduce another agent's workflow inside a different host environment (such as Google Antigravity) using a surface prompt (e.g., \textit{``act like Codex and be concise''}), behavioral fidelity breaks down rapidly. Across long multi-turn trajectories, two failure modes dominate:
 \begin{enumerate}[leftmargin=*,nosep]
-  \item \textbf{Host-Model Prior Reversion:} Base models carry strong inductive biases---such as conversational preambles, premature editing after reading a single file, unrequested refactoring churn, or declaring completion based on plausible-looking code rather than observed exit codes.
+  \item \textbf{Host-Model Prior Reversion:} Base models carry strong inductive biases, such as conversational preambles, premature editing after reading a single file, unrequested refactoring churn, or declaring completion based on plausible-looking code rather than observed exit codes.
   \item \textbf{Context Entropy and Attention Decay:} As stack traces, file reads, and diffs accumulate to $>90\%$ of the context window, initial behavioral rules placed at turn~1 lose relative attention weight~\cite{liu2024lostinthemiddle}, causing the agent to revert to its native habits.
 \end{enumerate}
 
@@ -85,7 +104,7 @@ We model an autonomous coding agent $\mathcal{A}$ as a three-layer composition:
 where $\mathcal{M}$ denotes the \textbf{Base Model Inductive Biases} (default narration, planning, and stopping priors learned during pretraining and post-training), $\mathcal{H}$ denotes the \textbf{Agent Harness} (the epistemic loop, context topology, tool affordances, edit semantics, and verification protocol), and $\mathcal{R}$ denotes the \textbf{Runtime Reinforcement Plane} (externalized state machines, hooks, and loop invariants that persist across context growth). Traditional prompt engineering modifies only the prefix of $\mathcal{M}$'s context while leaving $\mathcal{H}$ implicit and $\mathcal{R}$ absent.
 
 \subsection{Related Systems}
-Tool-augmented reasoning loops such as ReAct~\cite{yao2023react}, Reflexion~\cite{shinn2023reflexion}, and Toolformer~\cite{schick2023toolformer} established iterative thought-action-observation trajectories and self-critique. In automated software engineering, SWE-bench~\cite{jimenez2024swebench} catalyzed diverse agent architectures: SWE-agent~\cite{yang2024sweagent} demonstrated that the \textit{Agent-Computer Interface} (ACI)---custom file viewers, linters, and search primitives---dramatically affects resolve rates even with identical weights. Subsequent frameworks such as OpenHands~\cite{wang2025openhands}, AutoCodeRover~\cite{zhang2024autocoderover}, Agentless~\cite{xia2024agentless}, and Aider~\cite{aider2024} explored distinct positions in the autonomy-versus-structure design space.
+Tool-augmented reasoning loops such as ReAct~\cite{yao2023react}, Reflexion~\cite{shinn2023reflexion}, and Toolformer~\cite{schick2023toolformer} established iterative thought-action-observation trajectories and self-critique. In automated software engineering, SWE-bench~\cite{jimenez2024swebench} catalyzed diverse agent architectures: SWE-agent~\cite{yang2024sweagent} demonstrated that the \textit{Agent-Computer Interface} (ACI, comprising custom file viewers, linters, and search primitives) dramatically affects resolve rates even with identical weights. Subsequent frameworks such as OpenHands~\cite{wang2025openhands}, AutoCodeRover~\cite{zhang2024autocoderover}, Agentless~\cite{xia2024agentless}, and Aider~\cite{aider2024} explored distinct positions in the autonomy-versus-structure design space.
 
 Concurrently, long-context studies~\cite{liu2024lostinthemiddle} showed that LLMs exhibit U-shaped attention biases and degrade when critical instructions sit far behind voluminous tool outputs. Unlike prior work that builds a single fixed ACI or pipeline, Harness Shift treats the harness itself as a \textit{declarative, hot-swappable runtime module} enforced by recency-edge kernel injection and lifecycle taint tracking.
 
@@ -101,8 +120,12 @@ where $A_1 \dots A_7$ are seven orthogonal behavioral axes (Table~\ref{tab:seven
 
 \begin{table}[t]
 \centering
+\caption{The 7-Axis Harness DNA decomposition.}
+\label{tab:seven_axes}
 \small
-\begin{tabular}{lp{5.3cm}}
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lp{5.1cm}}
 \toprule
 \textbf{Axis} & \textbf{Controlled Invariant} \\
 \midrule
@@ -115,8 +138,6 @@ $A_6$ Verification & Mandatory test/lint/diff gates, anti-thrash retry limits \\
 $A_7$ Communication & Autonomy boundaries, verbosity ceiling, citation rules \\
 \bottomrule
 \end{tabular}
-\caption{The 7-Axis Harness DNA decomposition.}
-\label{tab:seven_axes}
 \end{table}
 
 \subsection{Host-Model Counterweights ($\mathcal{C}^-, \mathcal{C}^+$)}
@@ -127,7 +148,11 @@ Table~\ref{tab:builtin_harnesses} summarizes the five built-in profiles shipped 
 
 \begin{table*}[t]
 \centering
+\caption{Built-in Harness Shift profiles instantiated under the 7-Axis schema.}
+\label{tab:builtin_harnesses}
 \small
+\setlength{\tabcolsep}{5.5pt}
+\renewcommand{\arraystretch}{1.12}
 \begin{tabular}{lllll}
 \toprule
 \textbf{Harness ID} & \textbf{Archetype} & \textbf{Project Memory} & \textbf{Core Planning / Edit Loop} & \textbf{Strictness} \\
@@ -139,8 +164,6 @@ Table~\ref{tab:builtin_harnesses} summarizes the five built-in profiles shipped 
 \texttt{devin-swe} & Repro-first SWE agent & CI workflows, \texttt{AGENTS.md} & Failing reproduction test before production edit & \texttt{strict} \\
 \bottomrule
 \end{tabular}
-\caption{Built-in Harness Shift profiles instantiated under the 7-Axis schema.}
-\label{tab:builtin_harnesses}
 \end{table*}
 
 \subsection{Custom Harness Synthesis and Multi-Axis Blending}
@@ -205,7 +228,7 @@ Switching harnesses mid-task creates two risks: losing track of unverified file 
 \paragraph{Stateful Mid-Trajectory Handoff (\texttt{transition}).}
 When transitioning from harness $h_A$ to $h_B$, \texttt{record\_transition} logs $(h_A \rightarrow h_B, \text{reason}, t)$ and stages a one-shot \texttt{pending\_handoff} payload. On the very next \texttt{PreInvocation}, the runtime injects a \textbf{Context Handoff Boundary} immediately above $\mathcal{K}_{h_B}$:
 \begin{quote}\small\ttfamily
-[HARNESS TRANSITION: $h_A \rightarrow h_B$] Reason: ... Flush conflicting style, pacing, and verbosity habits from `$h_A$` and adopt `$h_B$` immediately. Carried session state --- modified\_files: [...], verify\_state: DIRTY|CLEAN.
+[HARNESS TRANSITION: $h_A \rightarrow h_B$] Reason: ... Flush conflicting style, pacing, and verbosity habits from `$h_A$` and adopt `$h_B$` immediately. Carried session state: modified\_files=[...], verify\_state=DIRTY|CLEAN.
 \end{quote}
 \texttt{PreInvocation} consumes \texttt{pending\_handoff} after a single injection so subsequent turns incur zero extra token overhead.
 
@@ -286,7 +309,7 @@ Stepping monotonically from \texttt{C1\_persona} to \texttt{C4\_full} isolates t
 \subsection{RQ3: Efficacy and Turn-Budget Trade-offs of Phase-Adaptive Switching}
 Our third research question examines dynamic mid-trajectory switching (\texttt{C5\_adaptive}: \texttt{claude-code} $\rightarrow$ \texttt{codex-cli} $\rightarrow$ \texttt{devin-swe}). The empirical results highlight both the promise of stateful handoffs and a critical systems trade-off:
 \begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{100\% Transition Activation \& Behavioral Optima:} \texttt{C5\_adaptive} fired stateful Context Handoff Boundaries on all 5/5 tasks (four \texttt{claude-code} $\rightarrow$ \texttt{codex-cli} phase transitions upon first edit and one automatic \texttt{claude-code} $\rightarrow$ \texttt{devin-swe} failure escalation on \texttt{T3} at turn~7 after two consecutive test failures, which subsequently recovered and passed \texttt{T3}). Across all six conditions, \texttt{C5\_adaptive} achieved the \textbf{tightest Diff Ratio ($2.41\times$)}, \textbf{lowest verbosity ($1.0$ prose tokens/turn)}, and \textbf{lowest drift ($\Delta_{\text{drift}} = +2.1$)}. On \texttt{T1}, \texttt{C5\_adaptive} produced the single most efficient trajectory in the entire study---solving and verifying in just \textbf{10 turns} (vs.\ 15--16 turns in \texttt{C0}--\texttt{C4}) with 100\% VBS.
+  \item \textbf{100\% Transition Activation \& Behavioral Optima:} \texttt{C5\_adaptive} fired stateful Context Handoff Boundaries on all 5/5 tasks (four \texttt{claude-code} $\rightarrow$ \texttt{codex-cli} phase transitions upon first edit and one automatic \texttt{claude-code} $\rightarrow$ \texttt{devin-swe} failure escalation on \texttt{T3} at turn~7 after two consecutive test failures, which subsequently recovered and passed \texttt{T3}). Across all six conditions, \texttt{C5\_adaptive} achieved the \textbf{tightest Diff Ratio ($2.41\times$)}, \textbf{lowest verbosity ($1.0$ prose tokens/turn)}, and \textbf{lowest drift ($\Delta_{\text{drift}} = +2.1$)}. On \texttt{T1}, \texttt{C5\_adaptive} produced the single most efficient trajectory in the entire study, solving and verifying in just \textbf{10 turns} (vs.\ 15--16 turns in \texttt{C0}--\texttt{C4}) with 100\% VBS.
   \item \textbf{Exploration-Phase Turn Starvation under $T_{\max}=16$:} Despite superior per-turn discipline, \texttt{C5\_adaptive} dropped to \textbf{40.0\% Pass@1} (passing \texttt{T1} and \texttt{T3}; failing \texttt{T2}, \texttt{T4}, and \texttt{T5}). Per-turn trajectory logs pinpoint a single mechanistic cause: starting in read-heavy \texttt{claude-code} delayed the first edit until turn~8 on \texttt{T2}/\texttt{T4} and \textbf{turn~15 of 16 on \texttt{T5}} (triggering \texttt{t15:claude-code->codex-cli} with only one turn left, leaving the \texttt{httpkit/\_\_init\_\_.py} re-export unfinished).
   \item \textbf{Design Insight:} Phase-adaptive routing works cleanly when exploration converges quickly (\texttt{T1}) or escalates on repeated failures (\texttt{T3}), but coupling a read-heavy opening harness to a tight turn budget ($T_{\max}=16$) starves the implementation phase. Adding a \emph{bounded exploration-phase cap} (e.g., auto-transitioning \textsc{Explore} $\rightarrow$ \textsc{Implement} after at most $k_{\text{exp}} = 5$ turns) or increasing $T_{\max} \ge 24$ directly resolves this bottleneck.
 \end{itemize}
@@ -302,13 +325,13 @@ Our local verification command detector matches common test, lint, and typecheck
 Our 30-trial controlled ablation isolates harness effects on a single commercial model (\texttt{gemini-2.5-flash}) across five multi-file Python tasks. Larger polyglot repositories (e.g., full SWE-bench Verified~\cite{jimenez2024swebench}) and open-weights model families (e.g., \texttt{Qwen2.5-7B/14B-Instruct} via our \texttt{vLLM}-enabled Colab notebook) introduce longer horizons and different base-model priors where recency-edge reinforcement and Stop verification gates are expected to diverge even more sharply from static prompting.
 
 \paragraph{Safety and Evidence Integrity.}
-Harness Shift alters cognitive control loops without weakening host safety boundaries: it never bypasses sandboxes, access controls, or permission prompts, and its \texttt{Stop} gate enforces empirical evidence grounding---forbidding claimed passes without observed exit code~0.
+Harness Shift alters cognitive control loops without weakening host safety boundaries: it never bypasses sandboxes, access controls, or permission prompts, and its \texttt{Stop} gate enforces empirical evidence grounding by forbidding claimed passes without observed exit code~0.
 
 % ============================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 
-We presented \textbf{Harness Shift}, demonstrating that coding-agent behaviors can be modularized, enforced, and dynamically switched at runtime independently of the underlying LLM. In a controlled 30-trial ablation holding \texttt{gemini-2.5-flash} constant, naive persona prompting drifted worse than the native host ($\Delta_{\text{drift}} = +146.0$ vs.\ $+124.5$), whereas full 7-Axis Harness Shift with turn-level \texttt{PreInvocation} kernel reinforcement (\texttt{C4\_full}) preserved 100.0\% Pass@1 while cutting verbosity by 98.8\% ($2.8$ prose tokens/turn) and suppressing long-horizon drift by 95.7\% ($\Delta_{\text{drift}} = +5.3$). Our evaluation of Phase-Adaptive Meta-Routing (\texttt{C5\_adaptive}) further demonstrated live stateful handoffs and failure escalation (achieving the tightest $2.41\times$ diff ratio and $+2.1$ drift) while uncovering exploration-phase turn starvation under fixed turn caps---motivating bounded-exploration transitions in future multi-harness orchestrators. All source code, hooks, benchmark tasks, unit tests, raw results, and the Google Colab validation notebook are openly available at \url{https://github.com/AllyNav/antigravity-harness-shift}.
+We presented \textbf{Harness Shift}, demonstrating that coding-agent behaviors can be modularized, enforced, and dynamically switched at runtime independently of the underlying LLM. In a controlled 30-trial ablation holding \texttt{gemini-2.5-flash} constant, naive persona prompting drifted worse than the native host ($\Delta_{\text{drift}} = +146.0$ vs.\ $+124.5$), whereas full 7-Axis Harness Shift with turn-level \texttt{PreInvocation} kernel reinforcement (\texttt{C4\_full}) preserved 100.0\% Pass@1 while cutting verbosity by 98.8\% ($2.8$ prose tokens/turn) and suppressing long-horizon drift by 95.7\% ($\Delta_{\text{drift}} = +5.3$). Our evaluation of Phase-Adaptive Meta-Routing (\texttt{C5\_adaptive}) further demonstrated live stateful handoffs and failure escalation (achieving the tightest $2.41\times$ diff ratio and $+2.1$ drift) while uncovering exploration-phase turn starvation under fixed turn caps, motivating bounded-exploration transitions in future multi-harness orchestrators. All source code, hooks, benchmark tasks, unit tests, raw results, and the Google Colab validation notebook are openly available at \url{https://github.com/AllyNav/antigravity-harness-shift}.
 
 \bibliographystyle{plain}
 \bibliography{references}
