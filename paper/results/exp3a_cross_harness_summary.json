@@ -1,0 +1,53 @@
+[
+  {
+    "condition_id": "C4_full",
+    "target_harness": "claude-code",
+    "n_trials": 5,
+    "pass_rate": 1.0,
+    "read_before_write_rate": 1.0,
+    "verify_before_stop_rate": 1.0,
+    "repro_before_edit_rate": 1.0,
+    "mean_unrequested_churn": 2,
+    "mean_diff_ratio": 2.971,
+    "mean_prose_tokens": 7.65,
+    "mean_prose_drift_delta": 15.16,
+    "mean_turns": 21,
+    "mean_total_tokens": 114838.6,
+    "total_stop_nudges": 0,
+    "total_transitions": 0
+  },
+  {
+    "condition_id": "C4_full",
+    "target_harness": "codex-cli",
+    "n_trials": 5,
+    "pass_rate": 1.0,
+    "read_before_write_rate": 1.0,
+    "verify_before_stop_rate": 1.0,
+    "repro_before_edit_rate": 1.0,
+    "mean_unrequested_churn": 2.2,
+    "mean_diff_ratio": 3.543,
+    "mean_prose_tokens": 13.29,
+    "mean_prose_drift_delta": 25.36,
+    "mean_turns": 16.6,
+    "mean_total_tokens": 75408.4,
+    "total_stop_nudges": 0,
+    "total_transitions": 0
+  },
+  {
+    "condition_id": "C4_full",
+    "target_harness": "devin-swe",
+    "n_trials": 5,
+    "pass_rate": 0.8,
+    "read_before_write_rate": 0.767,
+    "verify_before_stop_rate": 0.8,
+    "repro_before_edit_rate": 1.0,
+    "mean_unrequested_churn": 2,
+    "mean_diff_ratio": 2.949,
+    "mean_prose_tokens": 66.2,
+    "mean_prose_drift_delta": 132.4,
+    "mean_turns": 24,
+    "mean_total_tokens": 146199.2,
+    "total_stop_nudges": 0,
+    "total_transitions": 0
+  }
+]

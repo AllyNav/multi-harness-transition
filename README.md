@@ -155,13 +155,33 @@ When installed as a plugin (`--plugin`), `hooks.json` activates three lightweigh
 
 ---
 
-## Research Paper & Google Colab Validation
+## Research Paper & Empirical Validation (84 Isolated Trials)
 
-Harness Shift ships with a controlled 6-condition ablation framework (`C0_native` through `C5_adaptive`) and a two-column LaTeX research manuscript:
+Harness Shift ships with a controlled 6-condition ablation framework (`C0_native` through `C5_adaptive`), a 15-task multi-file Python SWE benchmark suite (`eval/tasks.py`), and a publication-ready two-column LaTeX research manuscript ([`paper/main.tex`](./paper/main.tex)):
 
-- **Google Colab Notebook:** [`eval/colab_eval.ipynb`](./eval/colab_eval.ipynb) — [Open in Google Colab](https://colab.research.google.com/github/AllyNav/antigravity-harness-shift/blob/main/eval/colab_eval.ipynb) (supports Gemini API and local `vLLM` on Colab GPU credits).
-- **Benchmark Runner:** [`eval/run_benchmark.py`](./eval/run_benchmark.py) — generates JSONL trajectories, summary metrics (Pass@1, Read-Before-Write, Verify-Before-Stop, Diff Ratio, Drift $\Delta$), and `table_ablation.tex`.
-- **LaTeX Paper:** [`paper/main.tex`](./paper/main.tex) — Overleaf- and arXiv-ready manuscript wired directly to `paper/results/table_ablation.tex` and `fig_ablation.pdf`.
+### Headline Empirical Results (Holding Base LLM Strictly Constant)
+
+| Study | Model / Setup | Key Empirical Finding |
+| :--- | :--- | :--- |
+| **Exp. 1: 6-Condition Ablation (30 trials)** | `gemini-2.5-flash` (`T_max=16`) | Naive persona (`C1_persona`) drifted **worse than native** (`+146.0` vs `+124.5`), while `C4_full` preserved **100.0% Pass@1** with **-98.8% verbosity** (`232.9 -> 2.8`) and **-95.7% drift** (`+5.3`). |
+| **Exp. 2: Bounded Exploration Fix (10 trials)** | `gemini-2.5-flash` (`T_max=24`, `k_exp=5`) | Lifted `C4_full` VBS from **60.0% to 100.0%**, doubled `C5_adaptive` Pass@1 & VBS (**40.0% to 80.0%**), and preserved **28.2% tighter diffs** (`2.42x` vs `3.37x`) and **5.1x lower verbosity** than static `C4_full`. |
+| **Exp. 3: Cross-Harness Signatures (15 trials)** | `gemini-2.5-flash` (`C4_full`, 3 harnesses) | Induced distinct profiles on identical weights: `codex-cli` fastest (`16.6` turns, 100% Pass@1), `claude-code` 16.1% tighter diffs (`2.97x`, `7.7` prose tok, 100% Pass@1), `devin-swe` repro-first standalone tests (`24.0` turns, 80% Pass@1). |
+| **Exp. 4: Open-Weights Study (29 trials)** | `Qwen/Qwen2.5-7B-Instruct` (NVIDIA L4 `vLLM`) | Replicated verbosity/drift suppression (`-83.7%` / `-81.4%` in `C2`), fired **7 live `Stop` verification nudges** and **8 live harness transitions**, and characterized the 7B exact-edit capability floor. |
+
+- **Google Colab Notebook:** [`eval/colab_eval.ipynb`](./eval/colab_eval.ipynb) ([Open in Google Colab](https://colab.research.google.com/github/AllyNav/antigravity-harness-shift/blob/main/eval/colab_eval.ipynb), supports Gemini API and local `vLLM` on Colab Pro L4/A100 GPUs).
+- **Benchmark Runner:** [`eval/run_benchmark.py`](./eval/run_benchmark.py) (generates JSONL trajectories, Pass@1, RBW, VBS, RBE, Diff Ratio, Drift $\Delta$, and `table_ablation.tex`).
+- **LaTeX Paper:** [`paper/main.tex`](./paper/main.tex) (Overleaf- and arXiv-ready manuscript with native vector TikZ figures and full results in `paper/results/`).
+
+### Citation (BibTeX)
+
+```bibtex
+@misc{ghosh2026harnessshift,
+  title        = {Harness Shift: Decoupling Cognitive Control Loops from Coding Agents via Declarative 7-Axis Specifications and Phase-Adaptive Runtime Switching},
+  author       = {Arunav Ghosh},
+  year         = {2026},
+  howpublished = {\url{https://github.com/AllyNav/antigravity-harness-shift}}
+}
+```
 
 ---
 

@@ -3,12 +3,12 @@
 This directory contains the complete, Overleaf- and arXiv-compatible LaTeX manuscript for **Harness Shift**.
 
 ## Files
-- `main.tex` — Complete two-column IEEE/arXiv-style paper covering the 3-layer decomposition, 7-Axis Harness DNA, runtime hooks, Context Handoff Boundaries, Phase-Adaptive Meta-Routing, experimental methodology, and empirical 6-condition `gemini-2.5-flash` results (`RQ1`–`RQ3`).
-- `references.bib` — Verified BibTeX citations (`SWE-agent`, `SWE-bench`, `ReAct`, `Reflexion`, `Lost in the Middle`, `OpenHands`, `AutoCodeRover`, `Agentless`, `Toolformer`, `Aider`).
-- `results/summary.json` — Merged 30-trial empirical summary (`C0_native` through `C5_adaptive` on `gemini-2.5-flash`).
-- `results/table_ablation.tex` — Publication-ready two-column booktabs ablation table (`\label{tab:ablation}`).
-- `results/fig_ablation.tex` — Native vector TikZ 2-panel ablation chart (`\label{fig:ablation}`) requiring zero external PDF figure dependencies.
-- `Makefile` — Targets for syncing Colab/local benchmark results and compiling `main.pdf`.
+- `main.tex`: Complete two-column IEEE/ACM/arXiv-style paper covering the 3-layer decomposition, 7-Axis Harness DNA, runtime hooks, Context Handoff Boundaries, bounded Phase-Adaptive Meta-Routing ($k_{\text{exp}}=5$), experimental methodology, and 84-trial empirical results across `RQ1` to `RQ4`.
+- `references.bib`: Verified BibTeX citations (`SWE-agent`, `SWE-bench`, `ReAct`, `Reflexion`, `Lost in the Middle`, `OpenHands`, `AutoCodeRover`, `Agentless`, `Toolformer`, `Aider`).
+- `results/summary.json`, `results/exp1_bounded_summary.json`, `results/exp3a_cross_harness_summary.json`, `results/exp2_qwen7b_summary.json`: Complete raw empirical summaries across all 4 experiments (84 trials).
+- `results/table_ablation.tex`, `results/table_bounded_adaptive.tex`, `results/table_cross_harness.tex`, `results/table_openweights.tex`: Publication-ready two-column booktabs tables (`tab:ablation`, `tab:bounded`, `tab:cross_harness`, `tab:openweights`).
+- `results/fig_ablation.tex`, `results/fig_cross_and_bounded.tex`: Native vector TikZ 2-panel figures (`fig:ablation`, `fig:v2`) requiring zero external PDF figure dependencies.
+- `Makefile`: Targets for syncing Colab/local benchmark results and compiling `main.pdf`.
 
 ---
 
