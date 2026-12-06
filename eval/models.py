@@ -248,6 +248,26 @@ def _normalize_openai_messages(messages: List[Dict[str, Any]]) -> List[Dict[str,
     return normalized
 
 
+def _trim_openai_messages_to_budget(
+    messages: List[Dict[str, Any]], max_chars: int = 80000
+) -> List[Dict[str, Any]]:
+    """Safely trim oversized old tool outputs so long trajectories never exceed vLLM context."""
+    total = sum(len(str(m.get("content") or "")) for m in messages)
+    if total <= max_chars or len(messages) <= 4:
+        return messages
+    trimmed = [dict(m) for m in messages]
+    # First pass: shrink older tool outputs (except the 2 most recent messages)
+    for idx in range(2, len(trimmed) - 2):
+        if trimmed[idx].get("role") == "tool":
+            body = str(trimmed[idx].get("content") or "")
+            if len(body) > 1200:
+                trimmed[idx]["content"] = body[:900] + "\n...[truncated]...\n" + body[-250:]
+                total = sum(len(str(m.get("content") or "")) for m in trimmed)
+                if total <= max_chars:
+                    return trimmed
+    return trimmed
+
+
 class OpenAICompatBackend:
     """Works with OpenAI API, OpenRouter, or a local vLLM server on Google Colab."""
 
@@ -269,7 +289,7 @@ class OpenAICompatBackend:
         tools: List[Dict[str, Any]],
         temperature: float = 0.0,
     ) -> ModelResponse:
-        clean_messages = _normalize_openai_messages(messages)
+        clean_messages = _trim_openai_messages_to_budget(_normalize_openai_messages(messages))
         payload: Dict[str, Any] = {
             "model": self.model_name,
             "messages": clean_messages,
