@@ -37,7 +37,7 @@ This directory contains the complete, Overleaf- and arXiv-compatible LaTeX manus
 - **Option 3 — Compile directly inside Google Colab:**
   ```bash
   !apt-get -qq install -y texlive-latex-base texlive-latex-extra texlive-fonts-recommended
-  %cd /content/antigravity-harness-shift/paper
+  %cd /content/multi-harness-transition/paper
   !make pdf
   ```
 

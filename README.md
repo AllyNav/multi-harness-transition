@@ -1,17 +1,17 @@
-![Antigravity Harness Shift Banner](./assets/social-banner.png)
+![Multi-Harness Transition Banner](./assets/social-banner.png)
 
-# Antigravity Harness Shift
+# Multi-Harness Transition (`Harness Shift`)
 
-**Make Google Antigravity think, plan, edit, verify, and communicate like Claude Code, OpenAI Codex CLI, Cursor Agent, Aider, Devin/SWE-Agent — or any other coding harness — on demand.**
+**Make any autonomous coding agent think, plan, edit, verify, and communicate like Claude Code, OpenAI Codex CLI, Cursor Agent, Aider, Devin/SWE-Agent, or any custom coding harness on demand, with stateful mid-task phase switching.**
 
-Just ask your Antigravity to learn this repository, then switch cognitive & execution harnesses anytime in plain English:
+Works across hook-enabled coding agent hosts (such as Antigravity, Claude Code, and standalone Gemini / OpenAI / `vLLM` agent loops). Switch cognitive and execution harnesses anytime in plain English or programmatically:
 
 > *"Think like Claude Code for this refactor."*
 > *"Switch to Codex CLI mode and fix the failing tests."*
 > *"Use Aider architect/editor mode on this feature."*
-> *"Act like Devin — reproduce the bug first, then fix it."*
+> *"Act like Devin: reproduce the bug first, then fix it."*
 > *"Emulate OpenCode / Cline / Windsurf Cascade."*
-> *"Back to native Antigravity."*
+> *"Switch to bounded adaptive mode (explore -> implement -> recover)."*
 
 ---
 
@@ -66,7 +66,7 @@ Read the deep dive in [skills/harness-shift/references/first-principles.md](./sk
 Paste this prompt into any Antigravity conversation:
 
 ```text
-Learn the Antigravity Harness Shift skill from https://github.com/AllyNav/antigravity-harness-shift by cloning it and running ./scripts/install.sh --plugin.
+Learn the Multi-Harness Transition (Harness Shift) skill from https://github.com/AllyNav/multi-harness-transition by cloning it and running ./scripts/install.sh --plugin.
 ```
 
 *(Prefer zero hooks / pure markdown skill? Tell Antigravity to run `./scripts/install.sh --skill` instead.)*
@@ -74,8 +74,8 @@ Learn the Antigravity Harness Shift skill from https://github.com/AllyNav/antigr
 ### Option B: Manual One-Command Install
 
 ```bash
-git clone https://github.com/AllyNav/antigravity-harness-shift.git /tmp/antigravity-harness-shift
-cd /tmp/antigravity-harness-shift
+git clone https://github.com/AllyNav/multi-harness-transition.git /tmp/multi-harness-transition
+cd /tmp/multi-harness-transition
 
 # Full Antigravity Plugin (Skill + thin routing rule + anti-drift & verification hooks)
 ./scripts/install.sh --plugin
@@ -168,7 +168,7 @@ Harness Shift ships with a controlled 6-condition ablation framework (`C0_native
 | **Exp. 3: Cross-Harness Signatures (15 trials)** | `gemini-2.5-flash` (`C4_full`, 3 harnesses) | Induced distinct profiles on identical weights: `codex-cli` fastest (`16.6` turns, 100% Pass@1), `claude-code` 16.1% tighter diffs (`2.97x`, `7.7` prose tok, 100% Pass@1), `devin-swe` repro-first standalone tests (`24.0` turns, 80% Pass@1). |
 | **Exp. 4: Open-Weights Study (29 trials)** | `Qwen/Qwen2.5-7B-Instruct` (NVIDIA L4 `vLLM`) | Replicated verbosity/drift suppression (`-83.7%` / `-81.4%` in `C2`), fired **7 live `Stop` verification nudges** and **8 live harness transitions**, and characterized the 7B exact-edit capability floor. |
 
-- **Google Colab Notebook:** [`eval/colab_eval.ipynb`](./eval/colab_eval.ipynb) ([Open in Google Colab](https://colab.research.google.com/github/AllyNav/antigravity-harness-shift/blob/main/eval/colab_eval.ipynb), supports Gemini API and local `vLLM` on Colab Pro L4/A100 GPUs).
+- **Google Colab Notebook:** [`eval/colab_eval.ipynb`](./eval/colab_eval.ipynb) ([Open in Google Colab](https://colab.research.google.com/github/AllyNav/multi-harness-transition/blob/main/eval/colab_eval.ipynb), supports Gemini API and local `vLLM` on Colab Pro L4/A100 GPUs).
 - **Benchmark Runner:** [`eval/run_benchmark.py`](./eval/run_benchmark.py) (generates JSONL trajectories, Pass@1, RBW, VBS, RBE, Diff Ratio, Drift $\Delta$, and `table_ablation.tex`).
 - **LaTeX Paper:** [`paper/main.tex`](./paper/main.tex) (Overleaf- and arXiv-ready manuscript with native vector TikZ figures and full results in `paper/results/`).
 
@@ -179,7 +179,7 @@ Harness Shift ships with a controlled 6-condition ablation framework (`C0_native
   title        = {Harness Shift: Decoupling Cognitive Control Loops from Coding Agents via Declarative 7-Axis Specifications and Phase-Adaptive Runtime Switching},
   author       = {Arunav Ghosh},
   year         = {2026},
-  howpublished = {\url{https://github.com/AllyNav/antigravity-harness-shift}}
+  howpublished = {\url{https://github.com/AllyNav/multi-harness-transition}}
 }
 ```
 
@@ -187,7 +187,7 @@ Harness Shift ships with a controlled 6-condition ablation framework (`C0_native
 
 ## Running Tests
 
-Zero external dependencies — just Python 3.9+:
+Zero external dependencies (Python 3.9+):
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -197,7 +197,7 @@ python3 -m unittest discover -s tests -v
 
 ## Contributing
 
-Want to add a new harness playbook (OpenCode, Cline, Roo Code, Windsurf Cascade, Goose, Kiro, or your own team workflow)? See [CONTRIBUTING.md](./CONTRIBUTING.md) or vote/comment on [Issue #1](https://github.com/AllyNav/antigravity-harness-shift/issues/1).
+Want to add a new harness playbook (OpenCode, Cline, Roo Code, Windsurf Cascade, Goose, Kiro, or your own team workflow)? See [CONTRIBUTING.md](./CONTRIBUTING.md) or vote/comment on [Issue #1](https://github.com/AllyNav/multi-harness-transition/issues/1).
 
 ---
 

@@ -1,14 +1,14 @@
 {
   "name": "harness-shift",
-  "displayName": "Harness Shift",
-  "description": "First-principles cognitive and execution harness emulator for Antigravity: switch on demand (or mid-task) between Claude Code, OpenAI Codex CLI, Cursor Agent, Aider, Devin/SWE-Agent, adaptive phase routing, or any custom coding harness with anti-drift hooks.",
-  "version": "1.1.0",
+  "displayName": "Multi-Harness Transition (Harness Shift)",
+  "description": "Host-agnostic cognitive and execution harness transition framework for autonomous coding agents: switch on demand (or mid-task) between Claude Code, OpenAI Codex CLI, Cursor Agent, Aider, Devin/SWE-Agent, bounded phase-adaptive routing, or any custom coding harness with anti-drift lifecycle hooks.",
+  "version": "1.2.0",
   "author": {
-    "name": "AllyNav",
+    "name": "Arunav Ghosh (AllyNav)",
     "url": "https://github.com/AllyNav"
   },
-  "homepage": "https://github.com/AllyNav/antigravity-harness-shift",
-  "repository": "https://github.com/AllyNav/antigravity-harness-shift",
+  "homepage": "https://github.com/AllyNav/multi-harness-transition",
+  "repository": "https://github.com/AllyNav/multi-harness-transition",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Think like Claude Code and audit this repository before making a surgical fix",

@@ -1,4 +1,4 @@
-# Architecture of `antigravity-harness-shift`
+# Architecture of `multi-harness-transition`
 
 This document explains how `harness-shift` works under the hood — from cognitive modeling down to Antigravity's customization discovery, progressive disclosure, and lifecycle hook runtime.
 
@@ -58,7 +58,7 @@ A major challenge in customizing agent behavior is balancing **token efficiency*
 | **Skill + Runtime Hooks (`harness-shift`)** | **Near-zero when idle; ~140 tokens/turn when active** | **High (re-anchored every model call + Stop gate)** | **Yes (graceful fallback to pure Skill mode)** |
 
 ### Graceful Dual-Mode Packaging
-`antigravity-harness-shift` works seamlessly in **both** modes:
+`multi-harness-transition` works seamlessly in **both** modes:
 1. **Full Plugin Mode (`~/.gemini/config/plugins/harness-shift/`):**
    - Loads `plugin.json`, thin `rules/AGENTS.md`, progressive `skills/harness-shift/SKILL.md`, and `hooks.json`.
    - When active harness is `native` (the default), all hooks return empty/pass-through responses in <30ms — **zero prompt pollution, zero behavior change**.
@@ -123,7 +123,7 @@ sequenceDiagram
 ## 4. Directory Map
 
 ```text
-antigravity-harness-shift/
+multi-harness-transition/
 ├── plugin.json                              # Antigravity plugin manifest (v1.1.0)
 ├── hooks.json                               # Lifecycle hooks (anti-drift + telemetry + stop gate)
 ├── assets/

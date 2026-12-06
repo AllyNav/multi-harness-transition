@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end verification tests for antigravity-harness-shift."""
+"""End-to-end verification tests for multi-harness-transition (Harness Shift)."""
 
 from __future__ import annotations
 

@@ -45,8 +45,9 @@
 
 \author{
   \normalsize\textbf{Arunav Ghosh}\\
-  \small Independent Researcher\\
-  \small\url{https://github.com/AllyNav/antigravity-harness-shift}
+  \small Indian Institute of Technology Madras\\
+  \small\texttt{22f3001699@ds.study.iitm.ac.in}\\
+  \small\url{https://github.com/AllyNav/multi-harness-transition}
 }
 
 \date{}
@@ -69,7 +70,7 @@ We present \textbf{Harness Shift} (\texttt{harness-shift}), a declarative, hook-
 
 Autonomous coding agents, including Claude Code, OpenAI Codex CLI, Cursor Agent, Aider~\cite{aider2024}, and Devin/SWE-Agent~\cite{yang2024sweagent}, achieve markedly different engineering outcomes even when powered by frontier models of similar capability on static benchmarks~\cite{jimenez2024swebench}. Claude Code emphasizes incremental discovery, read-before-write discipline, and context isolation via subagents; Codex CLI prioritizes batched shell sweeps, atomic diffs, and silent test-fix loops; Aider separates high-level architectural design from mechanical patch generation; and SWE-Agent/Devin foregrounds reproduction-first failure isolation.
 
-When practitioners attempt to reproduce another agent's workflow inside a different host environment (such as Google Antigravity) using a surface prompt (e.g., \textit{``act like Codex and be concise''}), behavioral fidelity breaks down rapidly. Across long multi-turn trajectories, two failure modes dominate:
+When practitioners attempt to reproduce another agent's workflow inside a different host environment (such as a hook-enabled IDE or CLI agent runtime) using a surface prompt (e.g., \textit{``act like Codex and be concise''}), behavioral fidelity breaks down rapidly. Across long multi-turn trajectories, two failure modes dominate:
 \begin{enumerate}[leftmargin=*,nosep]
   \item \textbf{Host-Model Prior Reversion:} Base models carry strong inductive biases, such as conversational preambles, premature editing after reading a single file, unrequested refactoring churn, or declaring completion based on plausible-looking code rather than observed exit codes.
   \item \textbf{Context Entropy and Attention Decay:} As stack traces, file reads, and diffs accumulate to $>90\%$ of the context window, initial behavioral rules placed at turn~1 lose relative attention weight~\cite{liu2024lostinthemiddle}, causing the agent to revert to its native habits.
@@ -361,7 +362,7 @@ Harness Shift alters cognitive control loops without weakening host safety bound
 \section{Conclusion}
 \label{sec:conclusion}
 
-We presented \textbf{Harness Shift}, demonstrating that coding-agent behaviors can be modularized, enforced, and dynamically switched at runtime independently of the underlying LLM. Across 84 controlled trials spanning two model families and three target harnesses, we established four empirical results: (1) naive persona prompting drifts worse than the native host ($\Delta_{\text{drift}} = +146.0$ vs.\ $+124.5$), whereas full 7-Axis Harness Shift with turn-level \texttt{PreInvocation} reinforcement (\texttt{C4\_full}) preserves 100.0\% Pass@1 while cutting verbosity by 98.8\% and drift by 95.7\%; (2) introducing a 5-turn bounded exploration cap ($k_{\text{exp}}=5$) at $T_{\max}=24$ lifts \texttt{C4\_full} VBS to 100.0\% and doubles \texttt{C5\_adaptive} Pass@1 and VBS from 40.0\% to 80.0\% with 28.2\% tighter diffs; (3) distinct target profiles (\texttt{codex-cli}, \texttt{claude-code}, \texttt{devin-swe}) induce distinct turn-count, patch-size, and reproduction signatures on identical weights; and (4) open-weights trials on \texttt{Qwen2.5-7B-Instruct} replicate verbosity/drift suppression ($-83.7\%$/$-81.4\%$), validate 7 live \texttt{Stop}-gate nudges, and expose the base-model editing capability floor. All source code, hooks, 15 benchmark tasks, unit tests, raw results, and the Google Colab validation notebook are openly available at \url{https://github.com/AllyNav/antigravity-harness-shift}.
+We presented \textbf{Harness Shift}, demonstrating that coding-agent behaviors can be modularized, enforced, and dynamically switched at runtime independently of the underlying LLM. Across 84 controlled trials spanning two model families and three target harnesses, we established four empirical results: (1) naive persona prompting drifts worse than the native host ($\Delta_{\text{drift}} = +146.0$ vs.\ $+124.5$), whereas full 7-Axis Harness Shift with turn-level \texttt{PreInvocation} reinforcement (\texttt{C4\_full}) preserves 100.0\% Pass@1 while cutting verbosity by 98.8\% and drift by 95.7\%; (2) introducing a 5-turn bounded exploration cap ($k_{\text{exp}}=5$) at $T_{\max}=24$ lifts \texttt{C4\_full} VBS to 100.0\% and doubles \texttt{C5\_adaptive} Pass@1 and VBS from 40.0\% to 80.0\% with 28.2\% tighter diffs; (3) distinct target profiles (\texttt{codex-cli}, \texttt{claude-code}, \texttt{devin-swe}) induce distinct turn-count, patch-size, and reproduction signatures on identical weights; and (4) open-weights trials on \texttt{Qwen2.5-7B-Instruct} replicate verbosity/drift suppression ($-83.7\%$/$-81.4\%$), validate 7 live \texttt{Stop}-gate nudges, and expose the base-model editing capability floor. All source code, hooks, 15 benchmark tasks, unit tests, raw results, and the Google Colab validation notebook are openly available at \url{https://github.com/AllyNav/multi-harness-transition}.
 
 \bibliographystyle{plain}
 \bibliography{references}

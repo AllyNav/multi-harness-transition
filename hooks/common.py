@@ -128,7 +128,7 @@ def canonical_path(path_str: Optional[str]) -> Optional[str]:
 
 def _tmp_state_dir() -> Path:
     uid = os.getuid() if hasattr(os, "getuid") else 0
-    return Path(tempfile.gettempdir()) / f"antigravity-harness-shift-{uid}"
+    return Path(tempfile.gettempdir()) / f"multi-harness-transition-{uid}"
 
 
 def candidate_state_dirs() -> List[Path]:
