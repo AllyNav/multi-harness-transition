@@ -2,7 +2,8 @@
 
 # Multi-Harness Transition (`Harness Shift`)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24910382.svg)](https://doi.org/10.5281/zenodo.24910382)
+[![Paper DOI](https://img.shields.io/badge/Paper%20DOI-10.5281%2Fzenodo.24918702-blue.svg)](https://doi.org/10.5281/zenodo.24918702)
+[![Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24910382.svg)](https://doi.org/10.5281/zenodo.24910382)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AllyNav/multi-harness-transition/blob/main/eval/colab_eval.ipynb)
 
 **Make any autonomous coding agent think, plan, edit, verify, and communicate like Claude Code, OpenAI Codex CLI, Cursor Agent, Aider, Devin/SWE-Agent, or any custom coding harness on demand, with stateful mid-task phase switching.**
@@ -178,8 +179,17 @@ Harness Shift ships with a controlled 6-condition ablation framework (`C0_native
 ### Citation (BibTeX)
 
 ```bibtex
-@software{ghosh2026harnessshift,
+@misc{ghosh2026harnessshift_paper,
   title        = {Harness Shift: Decoupling Cognitive Control Loops from Coding Agents via Declarative 7-Axis Specifications and Phase-Adaptive Runtime Switching},
+  author       = {Arunav Ghosh},
+  year         = {2026},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.24918702},
+  url          = {https://doi.org/10.5281/zenodo.24918702}
+}
+
+@software{ghosh2026harnessshift_code,
+  title        = {Multi-Harness Transition (Harness Shift): Software and 84-Trial Benchmark Suite},
   author       = {Arunav Ghosh},
   year         = {2026},
   publisher    = {Zenodo},
