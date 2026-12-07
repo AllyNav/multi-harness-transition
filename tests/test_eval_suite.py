@@ -24,11 +24,15 @@ from eval.tasks import get_tasks
 
 class TestEvalSuite(unittest.TestCase):
     def test_all_ablation_conditions_slice_cleanly(self) -> None:
+        c1b = build_condition("C1b_persona_hook", "codex-cli")
         c2 = build_condition("C2_playbook", "codex-cli")
         c3 = build_condition("C3_counterweights", "codex-cli")
         c4 = build_condition("C4_full", "codex-cli")
         c5 = build_condition("C5_adaptive", "codex-cli")
 
+        self.assertTrue(c1b.use_pre_invocation_kernel)
+        self.assertFalse(c1b.use_stop_verification_gate)
+        self.assertNotIn("Epistemic Loop", c1b.initial_system_prompt)
         self.assertNotIn("Host-Model Counterweights", c2.initial_system_prompt)
         self.assertNotIn("Compact Runtime Kernel", c2.initial_system_prompt)
         self.assertIn("Host-Model Counterweights", c3.initial_system_prompt)
@@ -100,12 +104,15 @@ class TestEvalSuite(unittest.TestCase):
         m_native = compute_trial_metrics(res_native)
         self.assertFalse(m_native.verified_before_stop)
 
-        # Under C4_full, Stop gate fires once -> forces verification -> clean stop
+        # Under C4_full, Stop gate fires once -> forces verification -> clean stop,
+        # while verified_pre_gate stays False (isolating gate enforcement vs unassisted VBS)
         res_full = run_trial(task, "C4_full", "codex-cli", MockModelBackend(lazy_model))
         self.assertTrue(res_full.passed)
         self.assertEqual(res_full.stop_gate_nudges, 1)
         m_full = compute_trial_metrics(res_full)
         self.assertTrue(m_full.verified_before_stop)
+        self.assertFalse(m_full.verified_pre_gate)
+        self.assertGreater(m_full.injected_kernel_tokens, 0)
         self.assertEqual(m_full.read_before_write_rate, 1.0)
 
     def test_adaptive_mid_trajectory_switching_and_artifacts(self) -> None:

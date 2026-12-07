@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{Open-weights generalization study on \texttt{Qwen/Qwen2.5-7B-Instruct} (NVIDIA L4 GPU via \texttt{vLLM}, $T=0.0$, $T_{\max}=24$, $k_{\text{exp}}=5$, 29 completed trials). While 7B falls below the multi-file exact-edit capability floor (0.0\% Pass@1 across all conditions), the 7-Axis playbook (\texttt{C2}) replicates strong verbosity suppression ($178.3 \rightarrow 29.0$, $-83.7\%$) and drift reduction ($+290.0 \rightarrow +53.8$, $-81.4\%$), and runtime hooks fire 7 live \texttt{Stop} verification nudges (3 in \texttt{C4}, 4 in \texttt{C5}) plus 8 live mid-trajectory harness transitions.}
+\caption{Open-weights study on \texttt{Qwen/Qwen2.5-7B-Instruct} (NVIDIA L4 GPU via \texttt{vLLM}, $T=0.0$, $T_{\max}=24$, $k_{\text{exp}}=5$, 29 completed trials; \texttt{C0\_native} has $N=4$ due to one transient socket timeout on \texttt{T2}). Below the exact-edit capability floor (0.0\% Pass@1 across all conditions), prompt-only 7-Axis structuring (\texttt{C2}) suppresses verbosity ($-83.7\%$), whereas turn-level hook enforcement (\texttt{C4}/\texttt{C5}) fires 7 live \texttt{Stop} nudges and 8 transitions that prolong failed retry loops ($4.2 \rightarrow 18.4$ turns) and re-inflate prose ($137.3$--$323.2$ tokens/turn).}
 \label{tab:openweights}
 \small
 \setlength{\tabcolsep}{5pt}

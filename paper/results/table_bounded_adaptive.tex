@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{Before-and-after validation of the bounded exploration phase cap ($k_{\text{exp}}=5$) and expanded turn budget ($T_{\max}=24$ vs.\ $T_{\max}=16$) on constant \texttt{gemini-2.5-flash} ($N=5$ tasks/row). Raising $T_{\max}$ lifts \texttt{C4\_full} VBS from 60.0\% to 100.0\%, while bounding exploration doubles \texttt{C5\_adaptive} Pass@1 and VBS (40.0\% $\rightarrow$ 80.0\%) while preserving 28.2\% tighter diffs ($2.42\times$ vs.\ $3.37\times$) and 5.1$\times$ lower verbosity than static \texttt{C4\_full}.}
+\caption{Before-and-after evaluation of expanded turn budget ($T_{\max}=24$ vs.\ $T_{\max}=16$) and the bounded exploration phase cap ($k_{\text{exp}}=5$) on constant \texttt{gemini-2.5-flash} ($N=5$ tasks/row). Raising $T_{\max}$ alone lifts static \texttt{C4\_full} VBS from 60.0\% to 100.0\%, while combining $T_{\max}=24$ with $k_{\text{exp}}=5$ lifts \texttt{C5\_adaptive} Pass@1 and VBS from 40.0\% to 80.0\% (4/5 tasks passing) while preserving 28.2\% tighter diffs ($2.42\times$ vs.\ $3.37\times$) and 5.1$\times$ lower verbosity than static \texttt{C4\_full}.}
 \label{tab:bounded}
 \small
 \setlength{\tabcolsep}{5pt}

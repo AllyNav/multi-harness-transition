@@ -323,6 +323,8 @@ class HarnessShiftTests(unittest.TestCase):
         self.assertEqual(allow_edit["decision"], "allow")
 
     def test_installer_plugin_skill_and_workspace_modes(self) -> None:
+        if os.name == "nt":
+            self.skipTest("install.sh targets POSIX shells (Linux/macOS/Colab)")
         # Bash syntax check
         syntax = subprocess.run(["bash", "-n", str(INSTALL_SH)], capture_output=True, text=True)
         self.assertEqual(syntax.returncode, 0, syntax.stderr)

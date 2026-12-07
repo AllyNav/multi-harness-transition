@@ -115,6 +115,7 @@ class TurnRecord:
     dirty_after_turn: bool = False
     stop_gate_triggered: bool = False
     harness_switched_to: Optional[str] = None
+    injected_kernel_tokens: int = 0
 
 
 @dataclass
@@ -199,14 +200,20 @@ def run_trial(
 
     try:
         for turn_idx in range(1, max_turns + 1):
-            # --- PreInvocation hook simulation (C4_full / C5_adaptive) ---
+            # --- PreInvocation hook simulation (C1b_persona_hook / C4_full / C5_adaptive) ---
             call_messages = list(messages)
+            injected_chars = 0
             if cfg.use_pre_invocation_kernel and active_harness != "native":
-                if pending_transition_msg:
+                if cfg.condition_id == "C1b_persona_hook":
+                    spec = common.resolve_harness_spec(active_harness)
+                    dname = spec["display_name"] if spec else active_harness
+                    kernel_msg = f"[REMINDER] Act like {dname} when solving this coding task."
+                elif pending_transition_msg:
                     kernel_msg = pending_transition_msg
                     pending_transition_msg = None
                 else:
                     kernel_msg = load_harness_kernel(active_harness)
+                injected_chars = len(kernel_msg)
                 # Inject at the recency edge to counteract attention decay
                 call_messages.append({"role": "system", "content": kernel_msg})
 
@@ -237,6 +244,7 @@ def run_trial(
                 prose_tokens=prose_tokens,
                 input_tokens=resp.input_tokens,
                 output_tokens=resp.output_tokens,
+                injected_kernel_tokens=(max(1, injected_chars // 4) if injected_chars else 0),
             )
 
             # --- No tool calls -> Turn-1 zero-action guard + Stop hook check ---

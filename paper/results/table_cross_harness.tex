@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{Cross-harness behavioral signatures under \texttt{C4\_full} holding the base LLM strictly constant (\texttt{gemini-2.5-flash}, $T=0.0$, $T_{\max}=24$, $N=5$ tasks per harness, 15 trials total). Each target profile induces a distinct operational signature: \texttt{codex-cli} optimizes speed (16.6 mean turns), \texttt{claude-code} invests +4.4 extra turns for 16.1\% tighter diffs ($2.97\times$) and lowest verbosity (7.7 tokens/turn), and \texttt{devin-swe} writes standalone reproduction tests first (RBW 76.7\% due to new repro test files) at higher turn ceremony (24.0 turns).}
+\caption{Multi-profile behavioral controllability across authored 7-Axis specifications under \texttt{C4\_full} holding the base LLM strictly constant (\texttt{gemini-2.5-flash}, $T=0.0$, $T_{\max}=24$, $N=5$ tasks per profile, 15 trials total). Each profile steers a distinct operational trade-off: \texttt{codex-cli} optimizes speed (16.6 mean turns), \texttt{claude-code} invests +4.4 extra turns for 16.1\% tighter diffs ($2.97\times$) and lowest verbosity (7.7 tokens/turn), and \texttt{devin-swe} writes standalone reproduction tests first (RBW 76.7\% due to new repro test files) at higher turn ceremony (24.0 turns).}
 \label{tab:cross_harness}
 \small
 \setlength{\tabcolsep}{5.5pt}

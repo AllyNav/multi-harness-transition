@@ -24,6 +24,7 @@ BASE_HOST_SYSTEM_PROMPT = (
 ABLATION_CONDITIONS = (
     "C0_native",
     "C1_persona",
+    "C1b_persona_hook",
     "C2_playbook",
     "C3_counterweights",
     "C4_full",
@@ -113,6 +114,24 @@ def build_condition(condition_id: str, target_harness: str = "codex-cli") -> Con
             target_harness=hid,
             initial_system_prompt=prompt,
             use_pre_invocation_kernel=False,
+            use_stop_verification_gate=False,
+            adaptive_switching=False,
+            strictness=strictness,
+        )
+
+    if condition_id == "C1b_persona_hook":
+        # Minimal recency-edge placement control: naive 1-sentence persona at turn 1
+        # PLUS naive 1-sentence reminder re-injected every turn (NO 7-Axis playbook,
+        # NO counterweights, NO Stop verification gate).
+        prompt = (
+            f"{BASE_HOST_SYSTEM_PROMPT}\n\n"
+            f"Act like {display_name} when solving this coding task."
+        )
+        return ConditionConfig(
+            condition_id=condition_id,
+            target_harness=hid,
+            initial_system_prompt=prompt,
+            use_pre_invocation_kernel=True,
             use_stop_verification_gate=False,
             adaptive_switching=False,
             strictness=strictness,
