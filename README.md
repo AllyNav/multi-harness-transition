@@ -2,6 +2,9 @@
 
 # Multi-Harness Transition (`Harness Shift`)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24910382.svg)](https://doi.org/10.5281/zenodo.24910382)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AllyNav/multi-harness-transition/blob/main/eval/colab_eval.ipynb)
+
 **Make any autonomous coding agent think, plan, edit, verify, and communicate like Claude Code, OpenAI Codex CLI, Cursor Agent, Aider, Devin/SWE-Agent, or any custom coding harness on demand, with stateful mid-task phase switching.**
 
 Works across hook-enabled coding agent hosts (such as Antigravity, Claude Code, and standalone Gemini / OpenAI / `vLLM` agent loops). Switch cognitive and execution harnesses anytime in plain English or programmatically:
@@ -175,11 +178,14 @@ Harness Shift ships with a controlled 6-condition ablation framework (`C0_native
 ### Citation (BibTeX)
 
 ```bibtex
-@misc{ghosh2026harnessshift,
+@software{ghosh2026harnessshift,
   title        = {Harness Shift: Decoupling Cognitive Control Loops from Coding Agents via Declarative 7-Axis Specifications and Phase-Adaptive Runtime Switching},
   author       = {Arunav Ghosh},
   year         = {2026},
-  howpublished = {\url{https://github.com/AllyNav/multi-harness-transition}}
+  publisher    = {Zenodo},
+  version      = {v1.0.0},
+  doi          = {10.5281/zenodo.24910382},
+  url          = {https://doi.org/10.5281/zenodo.24910382}
 }
 ```
 
