@@ -1,10 +1,10 @@
 \begin{table}[t]
 \centering
-\caption{Task-level hidden-test outcome matrix across all 84 completed sandbox trials (\texttt{T1}: rate limiter, \texttt{T2}: config interpolation, \texttt{T3}: DAG topo-sort, \texttt{T4}: LRU+TTL cache, \texttt{T5}: retry policy refactor). \checkmark\ denotes hidden-test \texttt{PASS}; $\times$ denotes \texttt{FAIL}; $\circ$ denotes one transient socket timeout.}
+\caption{Task-level hidden-test outcome matrix across core-slice Exps.~1--4 (89 trials; \texttt{T1}--\texttt{T5}) and Exp.~5 (\texttt{full15}, 58 trials; \texttt{T1}--\texttt{T15}, 147 trials total). \checkmark\ denotes \texttt{PASS}; $\times$ denotes \texttt{FAIL}; $\circ$ denotes one socket timeout. In Exp.~5, \texttt{C0\_native} (15/15), \texttt{C1b\_persona\_hook} (15/15), and \texttt{C4\_full} (13/13 on \texttt{T1}--\texttt{T13}) passed every attempted task; \texttt{C5\_adaptive} solved 14/15 (failing only \texttt{T9} at turn~24).}
 \label{tab:task_matrix}
 \scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{3.4pt}
+\renewcommand{\arraystretch}{1.07}
 \begin{tabular}{llcccccr}
 \toprule
 \textbf{Exp.} & \textbf{Condition / Profile} & \textbf{T1} & \textbf{T2} & \textbf{T3} & \textbf{T4} & \textbf{T5} & \textbf{Solved} \\
@@ -14,10 +14,11 @@
 1 & C2\_playbook ($T_{\max}=16$) & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & 5/5 \\
 1 & C3\_counterweights ($T_{\max}=16$) & \checkmark & $\times$ & \checkmark & \checkmark & \checkmark & 4/5 \\
 1 & \textbf{C4\_full} ($T_{\max}=16$) & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \textbf{5/5} \\
-1 & C5\_adaptive ($T_{\max}=16$, unb.) & \checkmark & $\times$ & \checkmark & $\times$ & $\times$ & 2/5 \\
+1 & C5\_adaptive ($T_{\max}=16$, $k_{\text{exp}}=0$) & \checkmark & $\times$ & \checkmark & $\times$ & $\times$ & 2/5 \\
 \midrule
 2 & \textbf{C4\_full v2} ($T_{\max}=24$) & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \textbf{5/5} \\
-2 & \textbf{C5\_adaptive v2} ($T_{\max}=24, k_{\text{exp}}=5$) & \checkmark & \checkmark & \checkmark & $\times$ & \checkmark & \textbf{4/5} \\
+2 & \textbf{C5\_adaptive} ($T_{\max}=24, k_{\text{exp}}=0$) & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \textbf{5/5} \\
+2 & C5\_adaptive v2 ($T_{\max}=24, k_{\text{exp}}=5$) & \checkmark & \checkmark & \checkmark & $\times$ & \checkmark & 4/5 \\
 \midrule
 3 & C4\_full: \texttt{codex-cli} ($T_{\max}=24$) & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & 5/5 \\
 3 & C4\_full: \texttt{claude-code} ($T_{\max}=24$) & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & 5/5 \\

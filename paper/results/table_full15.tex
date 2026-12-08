@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering
+\caption{Exp.~5: Scaled 15-task benchmark (\texttt{full15}, \texttt{T1}--\texttt{T15}, 58 completed trials) with standard errors ($\pm$SE), Pre-Gate VBS, and exact API token accounting on constant \texttt{gemini-2.5-flash} ($T=0.0$, $T_{\max}=24$, target \texttt{claude-code} for \texttt{C1b}/\texttt{C4}, $k_{\text{exp}}=0$ for \texttt{C5}). \texttt{C4\_full} completed $N=13$ (\texttt{T1}--\texttt{T13}, 13/13 \texttt{PASS}) prior to daily API quota exhaustion. Re-injecting a naive 1-sentence reminder every turn (\texttt{C1b\_persona\_hook}) significantly \emph{inflates} verbosity ($+111.6\%$ vs.\ native, exact paired $p=0.020$) without improving patch minimality ($p=0.906$). Structured 7-Axis DNA + runtime hooks (\texttt{C4\_full}, \texttt{C5\_adaptive}) slash verbosity by 88.7\%--95.7\% ($p \le 0.0002$ vs.\ \texttt{C1b}), cut total output tokens by 44.0\%--66.8\%, and tighten patch Diff Ratio by 19.6\%--23.4\% (exact paired $p \le 0.014$ vs.\ both \texttt{C0} and \texttt{C1b}).}
+\label{tab:full15}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{llrrrrrrrrrr}
+\toprule
+\textbf{Condition} & \textbf{Harness} & \textbf{N} & \textbf{Pass@1 ($\pm$SE)} & \textbf{RBW} & \textbf{VBS (Pre)} & \textbf{Diff Ratio ($\pm$SE)} & \textbf{Prose Tok ($\pm$SE)} & \textbf{Drift $\Delta$ ($\pm$SE)} & \textbf{Kernel Tok} & \textbf{Out Tok} & \textbf{Turns} \\
+\midrule
+C0\_native & native & 15 & 100.0\% ($\pm$0.0) & 98.7\% & 100.0\% (100\%) & 3.88$\times$ ($\pm$0.28) & 111.3 ($\pm$35.8) & +111.9 ($\pm$74.4) & 0 & 4,237 & 17.2 \\
+C1b\_persona\_hook & claude-code & 15 & 100.0\% ($\pm$0.0) & 100.0\% & 100.0\% (100\%) & 3.92$\times$ ($\pm$0.32) & 235.4 ($\pm$43.3) & +193.8 ($\pm$106.3) & 243 & 6,560 & 16.2 \\
+\textbf{C4\_full} & \textbf{claude-code} & 13 & \textbf{100.0\%} ($\pm$0.0) & \textbf{100.0\%} & \textbf{100.0\%} (100\%) & \textbf{3.12$\times$} ($\pm$0.23) & \textbf{10.9} ($\pm$1.0) & \textbf{+21.1} ($\pm$1.9) & 3,402 & \textbf{2,178} & 18.7 \\
+\textbf{C5\_adaptive} & \textbf{adaptive} & 15 & 93.3\% ($\pm$6.7) & \textbf{100.0\%} & 86.7\% (86.7\%) & \textbf{3.00$\times$} ($\pm$0.21) & \textbf{12.6} ($\pm$4.6) & \textbf{+23.9} ($\pm$8.6) & 3,428 & 2,371 & 18.6 \\
+\bottomrule
+\end{tabular}
+\end{table*}
