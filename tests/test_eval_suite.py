@@ -27,6 +27,7 @@ class TestEvalSuite(unittest.TestCase):
         c1b = build_condition("C1b_persona_hook", "codex-cli")
         c2 = build_condition("C2_playbook", "codex-cli")
         c3 = build_condition("C3_counterweights", "codex-cli")
+        c3b = build_condition("C3b_kernel_only", "codex-cli")
         c4 = build_condition("C4_full", "codex-cli")
         c5 = build_condition("C5_adaptive", "codex-cli")
 
@@ -37,6 +38,9 @@ class TestEvalSuite(unittest.TestCase):
         self.assertNotIn("Compact Runtime Kernel", c2.initial_system_prompt)
         self.assertIn("Host-Model Counterweights", c3.initial_system_prompt)
         self.assertFalse(c3.use_pre_invocation_kernel)
+        self.assertIn("Host-Model Counterweights", c3b.initial_system_prompt)
+        self.assertTrue(c3b.use_pre_invocation_kernel)
+        self.assertFalse(c3b.use_stop_verification_gate)
         self.assertTrue(c4.use_pre_invocation_kernel)
         self.assertTrue(c4.use_stop_verification_gate)
         self.assertTrue(c5.adaptive_switching)

@@ -27,6 +27,7 @@ ABLATION_CONDITIONS = (
     "C1b_persona_hook",
     "C2_playbook",
     "C3_counterweights",
+    "C3b_kernel_only",
     "C4_full",
     "C5_adaptive",
 )
@@ -156,6 +157,20 @@ def build_condition(condition_id: str, target_harness: str = "codex-cli") -> Con
             target_harness=hid,
             initial_system_prompt=f"{BASE_HOST_SYSTEM_PROMPT}\n\n{sliced}",
             use_pre_invocation_kernel=False,
+            use_stop_verification_gate=False,
+            adaptive_switching=False,
+            strictness=strictness,
+        )
+
+    if condition_id == "C3b_kernel_only":
+        # Isolates PreInvocation kernel injection on top of 7-Axis playbook + counterweights
+        # WITHOUT Stop verification gate enforcement.
+        sliced = _slice_playbook(md_text, include_counterweights=True)
+        return ConditionConfig(
+            condition_id=condition_id,
+            target_harness=hid,
+            initial_system_prompt=f"{BASE_HOST_SYSTEM_PROMPT}\n\n{sliced}",
+            use_pre_invocation_kernel=True,
             use_stop_verification_gate=False,
             adaptive_switching=False,
             strictness=strictness,

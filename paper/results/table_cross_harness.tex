@@ -1,17 +1,17 @@
 \begin{table*}[t]
 \centering
-\caption{Multi-profile behavioral controllability across authored 7-Axis specifications under \texttt{C4\_full} holding the base LLM strictly constant (\texttt{gemini-2.5-flash}, $T=0.0$, $T_{\max}=24$, $N=5$ tasks per profile, 15 trials total). Each profile steers a distinct operational trade-off: \texttt{codex-cli} optimizes speed (16.6 mean turns), \texttt{claude-code} invests +4.4 extra turns for 16.1\% tighter diffs ($2.97\times$) and lowest verbosity (7.7 tokens/turn), and \texttt{devin-swe} writes standalone reproduction tests first (RBW 76.7\% due to new repro test files) at higher turn ceremony (24.0 turns).}
+\caption{Exp.~3 directional multi-profile behavioral controllability across authored 7-Axis specifications under \texttt{C4\_full} holding the base LLM strictly constant (\texttt{gemini-2.5-flash}, $T=0.0$, $T_{\max}=24$, $N=5$ tasks per profile, 15 trials total; mean $\pm$SE reported). Because $N=5$ per profile yields modest statistical power, small-$\Delta$ metric contrasts (e.g., \texttt{claude-code} vs.\ \texttt{codex-cli} diff ratio) are reported as directional observations alongside SEs; \texttt{devin-swe}'s 76.7\% RBW reflects newly created standalone reproduction test files.}
 \label{tab:cross_harness}
-\small
-\setlength{\tabcolsep}{5.5pt}
-\renewcommand{\arraystretch}{1.12}
+\scriptsize
+\setlength{\tabcolsep}{4.2pt}
+\renewcommand{\arraystretch}{1.14}
 \begin{tabular}{lrrrrrrrr}
 \toprule
-\textbf{Target Harness} & \textbf{Pass@1} & \textbf{RBW} & \textbf{VBS} & \textbf{RBE} & \textbf{Diff Ratio} & \textbf{Prose Tok} & \textbf{Drift $\Delta$} & \textbf{Mean Turns} \\
+\textbf{Target Profile} & \textbf{Pass@1} & \textbf{RBW} & \textbf{VBS} & \textbf{RBE} & \textbf{Diff Ratio ($\pm$SE)} & \textbf{Prose Tok ($\pm$SE)} & \textbf{Drift $\Delta$ ($\pm$SE)} & \textbf{Turns ($\pm$SE)} \\
 \midrule
-\texttt{codex-cli} & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 3.54$\times$ & 13.3 & +25.4 & 16.6 \\
-\texttt{claude-code} & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 2.97$\times$ & 7.7 & +15.2 & 21.0 \\
-\texttt{devin-swe} & 80.0\% & 76.7\% & 80.0\% & 100.0\% & 2.95$\times$ & 66.2 & +132.4 & 24.0 \\
+\texttt{codex-cli} & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 3.54$\times$ ($\pm$0.25) & 13.3 ($\pm$1.6) & +25.4 ($\pm$2.7) & 16.6 ($\pm$1.6) \\
+\texttt{claude-code} & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 2.97$\times$ ($\pm$0.19) & 7.6 ($\pm$2.0) & +15.2 ($\pm$3.9) & 21.0 ($\pm$1.7) \\
+\texttt{devin-swe} & 80.0\% & 76.7\% & 80.0\% & 100.0\% & 2.95$\times$ ($\pm$0.50) & 66.2 ($\pm$55.4) & +132.4 ($\pm$110.9) & 24.0 ($\pm$0.0) \\
 \bottomrule
 \end{tabular}
 \end{table*}
