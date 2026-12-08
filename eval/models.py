@@ -80,13 +80,13 @@ def _urlopen_json_with_retry(
                 last_exc = RuntimeError(f"HTTP {exc.code}: {body_preview}")
                 continue
             raise RuntimeError(f"HTTP {exc.code} from {safe_url}: {body_preview}") from exc
-        except urllib.error.URLError as exc:
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
             if attempt < max_retries:
                 delay = 2 ** (attempt + 1)
                 time.sleep(delay)
                 last_exc = exc
                 continue
-            raise RuntimeError(f"Network error calling {safe_url}: {exc}") from exc
+            raise RuntimeError(f"Network/timeout error calling {safe_url}: {exc}") from exc
     assert last_exc is not None
     raise last_exc
 
@@ -353,7 +353,7 @@ class GeminiBackend:
         self,
         model_name: str = "gemini-2.5-flash",
         api_key: Optional[str] = None,
-        timeout: int = 120,
+        timeout: int = 180,
     ) -> None:
         self.model_name = model_name.removeprefix("models/").strip()
         self.api_key = (api_key or os.environ.get("GEMINI_API_KEY", "")).strip()
@@ -383,7 +383,17 @@ class GeminiBackend:
             flush=True,
         )
         want_pro = "pro" in self.model_name.lower()
+        preferred = (
+            ["gemini-3.1-pro-preview", "gemini-pro-latest", "gemini-2.5-pro"]
+            if want_pro
+            else ["gemini-3-flash-preview", "gemini-flash-latest", "gemini-2.5-flash-lite"]
+        )
+        for p in preferred:
+            if p in available and p != self.model_name:
+                return p
         for cand in available:
+            if cand == self.model_name:
+                continue
             low = cand.lower()
             if "tts" in low or "image" in low or "robotics" in low or "computer-use" in low:
                 continue
@@ -391,7 +401,7 @@ class GeminiBackend:
                 return cand
             if not want_pro and "flash" in low and "lite" not in low:
                 return cand
-        return available[0]
+        return next((c for c in available if c != self.model_name), available[0])
 
     def generate(
         self,

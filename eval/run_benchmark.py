@@ -144,6 +144,14 @@ def main(argv: list[str] | None = None) -> int:
                         msg = f"{cond}/{harness_id}/{task.task_id}: {exc}"
                         errors.append(msg)
                         print(f"       -> ERROR: {exc}", file=sys.stderr)
+                        err_low = str(exc).lower()
+                        if "http 429" in err_low and ("per day" in err_low or "resource_exhausted" in err_low):
+                            print(
+                                "[eval] Daily API quota reached; stopping early and saving completed trials. "
+                                "Re-run with --resume once quota resets.",
+                                file=sys.stderr,
+                            )
+                            raise KeyboardInterrupt("quota_exhausted") from exc
                         continue
 
                     status = "PASS" if res.passed else "FAIL"
