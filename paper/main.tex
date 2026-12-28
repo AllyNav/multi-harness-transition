@@ -19,13 +19,20 @@
 \usepackage{titlesec}
 \usepackage{hyperref}
 
+\newif\ifanonymous
+\ifdefined\ISANONYMOUS
+  \anonymoustrue
+\else
+  \anonymousfalse
+\fi
+
 \hypersetup{
   colorlinks=true,
   linkcolor=blue!55!black,
   citecolor=green!45!black,
   urlcolor=blue!65!black,
   pdftitle={Harness Shift: Decoupling Cognitive Control Loops from Coding Agents via Declarative 7-Axis Specifications and Phase-Adaptive Runtime Switching},
-  pdfauthor={Arunav Ghosh}
+  pdfauthor={\ifanonymous Anonymous Author(s)\else Arunav Ghosh\fi}
 }
 
 % Compact, publication-grade section headers
@@ -43,12 +50,20 @@
 
 \title{\vspace{-0.8cm}\Large\textbf{Harness Shift: Decoupling Cognitive Control Loops from Coding Agents via Declarative 7-Axis Specifications and Phase-Adaptive Runtime Switching}}
 
+\ifanonymous
+\author{
+  \normalsize\textbf{Anonymous Author(s)}\\
+  \small Double-Blind Conference Submission\\
+  \small\textit{Anonymized artifact package provided as supplementary material}
+}
+\else
 \author{
   \normalsize\textbf{Arunav Ghosh}\\
   \small Indian Institute of Technology Madras\\
   \small\texttt{22f3001699@ds.study.iitm.ac.in}\\
   \small\url{https://github.com/AllyNav/multi-harness-transition}
 }
+\fi
 
 \date{}
 
@@ -108,7 +123,7 @@ where $\mathcal{M}$ denotes the \textbf{Base Model Inductive Biases} (default na
 \subsection{Related Systems}
 Tool-augmented reasoning loops such as ReAct~\cite{yao2023react}, Reflexion~\cite{shinn2023reflexion}, and Toolformer~\cite{schick2023toolformer} established iterative thought-action-observation trajectories and self-critique. In automated software engineering, SWE-bench~\cite{jimenez2024swebench} catalyzed diverse agent architectures: SWE-agent~\cite{yang2024sweagent} demonstrated that the \textit{Agent-Computer Interface} (ACI, comprising custom file viewers, linters, and search primitives) dramatically affects resolve rates even with identical weights. Subsequent frameworks such as OpenHands~\cite{wang2025openhands}, AutoCodeRover~\cite{zhang2024autocoderover}, Agentless~\cite{xia2024agentless}, and Aider~\cite{aider2024} explored distinct positions in the autonomy-versus-structure design space.
 
-Concurrently, long-context studies~\cite{liu2024lostinthemiddle} showed that LLMs exhibit U-shaped attention biases and degrade when critical instructions sit far behind voluminous tool outputs. Unlike prior work that builds a single fixed ACI or pipeline, Harness Shift treats the harness itself as a \textit{declarative, hot-swappable runtime module} enforced by recency-edge kernel injection and lifecycle taint tracking.
+Concurrently, long-context studies~\cite{liu2024lostinthemiddle} showed that LLMs exhibit U-shaped attention biases and degrade when critical instructions sit far behind voluminous tool outputs. More recently, empirical analyses of production coding agents underscore the cost of naive configuration: Gloaguen et al.~\cite{gloaguen2026agentsmd} report that repository-level context files (\texttt{AGENTS.md}) frequently increase agent token costs by over 20\% without generally improving task success, while TraceLab~\cite{zhu2026tracelab} characterizes 4,300 real developer sessions and finds that multi-turn agent spend is heavily input-dominated (58.6\% cached prefix input, 30.5\% appended input, and 11.0\% output tokens), making prefix-cache preservation and retry-loop containment essential. Unlike prior work that builds a single fixed ACI or relies on static repository files, Harness Shift treats the harness itself as a \textit{declarative, hot-swappable runtime module} enforced by recency-edge tail kernel injection and lifecycle taint tracking.
 
 % ============================================================================
 \section{Declarative 7-Axis Harness DNA}
@@ -210,7 +225,7 @@ When the active harness is \texttt{native}, Harness Shift incurs near-zero promp
 \end{figure*}
 
 \begin{enumerate}[leftmargin=*,nosep]
-  \item \textbf{Turn-Level Kernel Injection (\texttt{PreInvocation}):} Injects $\mathcal{K}$ as a fresh \texttt{systemMessage} at the end of the prompt trajectory before each model call, anchoring loop invariants against context entropy.
+  \item \textbf{Turn-Level Kernel Injection (\texttt{PreInvocation}):} Appends $\mathcal{K}$ as a fresh \texttt{systemMessage} at the recency edge (tail) of the prompt trajectory before each model call, leaving the Turn-1 static prefix immutable so upstream KV prefix caching~\cite{zhu2026tracelab} remains intact while anchoring loop invariants against context entropy.
   \item \textbf{Dirty-State Taint Tracking (\texttt{PostToolUse}):} Maintains a per-session boolean flag \texttt{dirty\_since\_verify}. Successful \texttt{edit\_file} or \texttt{write\_file} calls on source-code paths (excluding non-code docs/images) set the taint flag and append to \texttt{modified\_files}; only a zero-error command matching verified test/lint/typecheck patterns (\texttt{pytest}, \texttt{unittest}, \texttt{tsc}, \texttt{cargo test}, \texttt{go test}, etc.) clears the taint.
   \item \textbf{Bounded Stop Verification Gate (\texttt{Stop}):} For \texttt{strict} harnesses, if the model stops with \texttt{dirty\_since\_verify == true}, the hook returns \texttt{decision: "continue"} with a diagnostic prompt naming the unverified files. Infinite loops are prevented by gating on \texttt{not continuationActive}, \texttt{terminationReason == "NO\_TOOL\_CALL"}, and \texttt{fullyIdle != false}, capping nudges to at most one continuation per turn.
   \item \textbf{Capability Gating (\texttt{PreToolUse}):} When Plan Mode is enabled, an optional guard programmatically denies \texttt{write\_file}, \texttt{edit\_file}, and regex-classified state-mutating shell commands (\texttt{rm}, \texttt{mv}, \texttt{sed -i}, mutating \texttt{git} subcommands, output redirections).
@@ -219,7 +234,7 @@ When the active harness is \texttt{native}, Harness Shift incurs near-zero promp
 \subsection{Hierarchical State and Fail-Open Isolation}
 Active bindings resolve deterministically with precedence:
 \begin{equation}
-  \text{conversation} \succ \text{workspace (with ancestor walk)} \succ \text{global} \succ \text{native}.
+  \small \text{conversation} \succ \text{workspace (ancestor walk)} \succ \text{global} \succ \text{native}.
 \end{equation}
 State is persisted atomically via \texttt{tempfile.mkstemp} and \texttt{os.replace}, with Last-Write-Wins (LWW) timestamp merging across primary and sandbox-fallback directories. Every hook is wrapped in fail-open exception handling returning \texttt{\{\}} or \texttt{stop} so plugin errors never disrupt host execution.
 
@@ -311,7 +326,7 @@ Our first research question asks how declarative 7-Axis content and turn-level k
 \begin{itemize}[leftmargin=*,nosep]
   \item \textbf{Turn-1 naive persona prompting drifts worse than native:} Although \texttt{C0\_native} resolves 100.0\% of tasks, it produces heavy conversational narration (232.9 prose tokens/turn) that balloons in the second half of trajectories ($\Delta_{\text{drift}} = +124.5$). Instructing the exact same model to ``act like OpenAI Codex CLI'' (\texttt{C1\_persona}) modestly trims early narration (158.8 mean prose tokens/turn) yet suffers \emph{even stronger} late-turn reversion ($\Delta_{\text{drift}} = +146.0$, $+17.3\%$ worse than native) as accumulated file reads and test outputs dilute the Turn-1 persona.
   \item \textbf{Layered suppression (static content does the heavy lifting; runtime hooks stabilize boundaries):} Static 7-Axis structuring (\texttt{C2\_playbook}) already accounts for roughly 94\% of the verbosity reduction relative to \texttt{C1\_persona} ($158.8 \rightarrow 9.3$ prose tokens/turn) and 87\% of the drift reduction ($+146.0 \rightarrow +18.2$). Adding the runtime reinforcement plane (\texttt{C4\_full}) then stabilizes the boundary regressions introduced by static counterweights (\texttt{C3}), preserving \textbf{100.0\% Pass@1} while bringing verbosity down to \textbf{2.8 tokens/turn} ($-98.8\%$ vs.\ \texttt{C0\_native}) and drift to \textbf{+5.3} ($-95.7\%$ vs.\ \texttt{C0\_native}, $-96.4\%$ vs.\ \texttt{C1\_persona}). On four of five tasks (\texttt{T2}--\texttt{T5}), \texttt{C4\_full} maintained strictly silent tool-execution loops ($0.0$ prose tokens/turn and $\Delta_{\text{drift}} = 0.0$), emitting brief structured prose only in the final verification summary of \texttt{T1} ($14.2$ tokens/turn).
-  \item \textbf{Input-vs.-Output Token Trade-off:} Injecting the $\approx 140$-token \texttt{codex-cli} kernel across $15.8$ mean turns adds $\approx 2,212$ input tokens per trial ($3.2\%$ of \texttt{C4\_full}'s $68,358$ mean total tokens), while saving $(232.9 - 2.8) \times 14.6 \approx 3,359$ visible output prose tokens per trial relative to \texttt{C0\_native}. Under typical commercial API pricing where output tokens cost $3\times$--$5\times$ more than input tokens, this layered reduction yields a net cost and latency advantage (confirmed directly from API usage counts in Exp.~5).
+  \item \textbf{Input-vs.-Output Token Trade-off:} Injecting the $\approx 140$-token \texttt{codex-cli} kernel across $15.8$ mean turns adds $\approx 2,212$ uncached tail input tokens per trial ($3.2\%$ of \texttt{C4\_full}'s $68,358$ mean total tokens), while eliminating $(232.9 - 2.8) \times 14.6 \approx 3,359$ visible output prose tokens per trial relative to \texttt{C0\_native}. Because multi-turn coding-agent workloads are heavily input-dominated~\cite{zhu2026tracelab}, output compression directly lowers decode-dominated turn latency while net dollar savings depend on prefix prompt-caching rates (quantified directly from exact API usage counts in Section~\ref{sec:results}, Exp.~5).
 \end{itemize}
 
 \subsection{RQ2: Layer-Wise Ablation and Execution-Trace Mechanism Attribution}
@@ -366,9 +381,9 @@ To move beyond $N=5$ granularity, report variance estimates ($\pm$SE), and direc
 
 \begin{itemize}[leftmargin=*,nosep]
   \item \textbf{Recency-Edge Placement Alone Fails (\texttt{C1b\_persona\_hook}):} Re-injecting a 1-sentence reminder on every turn without the 7-Axis playbook or counterweights not only fails to suppress narration, it \emph{significantly inflates} verbosity by \textbf{+111.6\%} over \texttt{C0\_native} ($235.4 \pm 43.3$ vs.\ $111.3 \pm 35.8$ tokens/turn; paired $t=+2.68$, exact two-sided randomization $p=0.020$) and drives total output tokens up to $6,560$/trial with zero improvement in patch minimality ($3.92\times$ vs.\ $3.88\times$, $p=0.906$). Structured 7-Axis content and Host-Model Counterweights are therefore causally necessary alongside recency placement.
-  \item \textbf{High-Significance Verbosity Collapse and Variance Reduction:} On matched tasks, \texttt{C4\_full} ($N=13$, 13/13 \texttt{PASS}, 100\% Pre-Gate VBS) slashes prose by \textbf{95.7\%} vs.\ \texttt{C1b\_persona\_hook} ($10.9 \pm 1.0$ vs.\ $249.9$ matched; paired $t=-5.10$, exact $p=0.00024$) and \textbf{90.1\%} vs.\ \texttt{C0\_native} ($p=0.059$), collapsing verbosity standard error by $36\times$--$43\times$ ($\pm 35.8$/$\pm 43.3 \rightarrow \pm 1.0$). Unconfounded \texttt{C5\_adaptive} ($N=15$, 14/15 \texttt{PASS}, 17 automatic handoffs, failing only \texttt{T9} at turn~24) achieves \textbf{-94.7\%} prose vs.\ \texttt{C1b} ($t=-5.05, p=0.00006$) and \textbf{-88.7\%} vs.\ \texttt{C0} ($t=-2.67, p=0.023$).
+  \item \textbf{High-Significance Verbosity Collapse and Variance Reduction:} On matched tasks, \texttt{C4\_full} ($N=13$, 13/13 \texttt{PASS}, 100\% Pre-Gate VBS) slashes prose by \textbf{95.7\%} vs.\ \texttt{C1b\_persona\_hook} ($10.9 \pm 1.0$ vs.\ $249.9$ matched; paired $t=-5.10$, exact $p=0.00024$) and \textbf{90.1\%} vs.\ \texttt{C0\_native} ($p=0.059$), collapsing verbosity standard error by $36\times$--$43\times$ ($\pm 35.8$/$\pm 43.3 \rightarrow \pm 1.0$). Unconfounded \texttt{C5\_adaptive} ($N=15$, 14/15 \texttt{PASS}, 17 automatic handoffs, failing only \texttt{T9} at turn~24) achieves \textbf{$-$94.7\%} prose vs.\ \texttt{C1b} ($t=-5.05, p=0.00006$) and \textbf{$-$88.7\%} vs.\ \texttt{C0} ($t=-2.67, p=0.023$).
   \item \textbf{Statistically Significant Patch Tightening:} Across \texttt{full15}, both \texttt{C4\_full} ($3.12\times \pm 0.23$) and \texttt{C5\_adaptive} ($3.00\times \pm 0.21$) significantly tighten diffs relative to both \texttt{C0\_native} ($3.88\times \pm 0.28$; matched \texttt{C4} $-22.4\%, p=0.0029$; \texttt{C5} $-22.7\%, p=0.00067$) and \texttt{C1b\_persona\_hook} ($3.92\times \pm 0.32$; matched \texttt{C4} $-21.4\%, p=0.014$; \texttt{C5} $-23.4\%, p=0.0059$).
-  \item \textbf{Measured API Token Usage and Cost Trade-off:} Direct API token usage confirms that \texttt{C4\_full} ($3,402$ injected kernel input tokens/trial, $3.9\%$ of its $86,369$ input tokens) cuts total output tokens from $4,237$ (\texttt{C0}) and $6,560$ (\texttt{C1b}) down to \textbf{2,178} (\textbf{-48.6\%} vs.\ \texttt{C0}, \textbf{-66.8\%} vs.\ \texttt{C1b}), saving $2,059$--$4,382$ higher-priced output tokens per trial.
+  \item \textbf{Measured API Token Usage and Caching-Sensitive Cost Analysis:} Direct API usage confirms that \texttt{C4\_full} ($86,369$ total input tokens including $3,402$ tail kernel tokens, $3.9\%$ of input; $18.7$ mean turns) cuts total output tokens from $4,237$ (\texttt{C0\_native}, $69,453$ input, $17.2$ turns) and $6,560$ (\texttt{C1b\_persona\_hook}, $81,171$ input, $16.2$ turns) down to \textbf{2,178} (\textbf{$-$48.6\%} vs.\ \texttt{C0}, \textbf{$-$66.8\%} vs.\ \texttt{C1b}), substantially reducing latency-dominant output decode volume. Consistent with TraceLab's observation that multi-turn agent bills are input-dominated~\cite{zhu2026tracelab}, total dollar cost depends critically on prefix prompt caching: at 0\% caching, \texttt{C4\_full}'s $+1.5$ extra inspection/verification turns make total cost roughly neutral vs.\ \texttt{C0\_native} ($-0.2\%$ at Gemini~2.5 Flash \$0.30/\$2.50 pricing; $+7.3\%$ at 5:1 \$3/\$15 pricing) while saving $14.7\%$--$23.1\%$ vs.\ \texttt{C1b}. Under standard 80\%--90\% prefix caching (preserving the Turn-1 prefix via tail-only kernel placement while paying full uncached input rates for kernel tokens), \texttt{C4\_full} lowers total session cost by \textbf{7.7\%--13.2\%} vs.\ \texttt{C0\_native} and \textbf{32.6\%--37.9\%} vs.\ \texttt{C1b\_persona\_hook}. Conversely, mutating Turn-1 system prompts instead of appending at the recency edge would invalidate prefix caches and erase these gains.
   \item \textbf{Reconciling Native Baseline Variance Across Experiments (\texttt{C0\_native}):} Native verbosity averaged $232.9$ tokens/turn in Exp.~1 (\texttt{core5}, $T_{\max}=16$) versus $111.3 \pm 35.8$ in Exp.~5 (\texttt{full15}, $T_{\max}=24$). Decomposing Exp.~5 \texttt{C0\_native} by task subset reconciles this shift directly: \texttt{T1}--\texttt{T5} averaged $192.1 \pm 79.1$ tokens/turn whereas \texttt{T6}--\texttt{T15} averaged $70.8 \pm 32.6$, exposing sharply \emph{bimodal} native verbosity. Across \texttt{full15}, \texttt{C0\_native} entered a high-chatter regime on 6/15 tasks ($180.6$--$414.4$ tokens/turn, mean $265.7$, including 3/5 of \texttt{core5}) and a quiet regime on 9/15 tasks ($4.2$--$11.5$, mean $8.3$), producing wide baseline SEs ($\pm 35.8$ prose, $\pm 74.4$ drift). By contrast, \texttt{C4\_full} eliminates this bimodality completely: all 13 completed tasks remain tightly bounded inside $[2.4, 15.8]$ tokens/turn ($10.9 \pm 1.0$).
 \end{itemize}
 
@@ -392,7 +407,11 @@ Harness Shift alters cognitive control loops without weakening host safety bound
 \section{Conclusion}
 \label{sec:conclusion}
 
-We presented \textbf{Harness Shift}, demonstrating that coding-agent control loops can be modularized, enforced, and dynamically switched independently of the underlying LLM. Across \textbf{147 controlled trials} spanning five experiments, two model families, and three authored archetype profiles, our findings establish a sharp \textbf{three-way interaction among static content, recency placement, and capability-gated runtime hooks}: (1) static 7-Axis structuring (\texttt{C2}) drives the primary verbosity drop ($-94.1\%$ in Exp.~1), whereas naive per-turn reminder placement without structured content (\texttt{C1b\_persona\_hook} on \texttt{full15}, $N=15$) actively \emph{backfires}, inflating verbosity by $+111.6\%$ over native ($p=0.020$) with zero diff tightening ($p=0.906$); (2) above the base-model floor (\texttt{gemini-2.5-flash}, where zero \texttt{Stop} nudges fire across 118 trials), \texttt{PreInvocation} kernel injection stabilizes boundary regressions, eliminates native bimodal chatter ($10.9 \pm 1.0$ vs.\ $111.3 \pm 35.8$, $p=0.00024$ vs.\ \texttt{C1b}), cuts API output tokens by $44.0\%$--$66.8\%$, and significantly tightens patch diffs by $19.6\%$--$23.4\%$ ($p \le 0.014$); (3) unconfounded Exp.~2 controls prove turn headroom ($T_{\max}=24$) lifts both \texttt{C4\_full} and unbounded \texttt{C5\_adaptive} ($k_{\text{exp}}=0$) to 100.0\% Pass@1 and Pre-Gate VBS, whereas $k_{\text{exp}}=5$ trades one task for extreme terseness; (4) Exp.~3 demonstrates directional multi-profile controllability on fixed weights; and (5) below the editing capability floor (\texttt{Qwen2.5-7B-Instruct}, 0.0\% Pass@1), prompt-only structuring (\texttt{C2}) suppresses verbosity ($-83.7\%$) while \texttt{Stop} hooks fire 7 live nudges that harmfully prolong failed retries ($137.3$--$323.2$ tokens/turn). All source code, hooks, 15 benchmark tasks, unit tests, raw results, and the Google Colab validation notebook are openly archived at \url{https://github.com/AllyNav/multi-harness-transition} (Zenodo DOI: \href{https://doi.org/10.5281/zenodo.24910382}{\texttt{10.5281/zenodo.24910382}}).
+We presented \textbf{Harness Shift}, demonstrating that coding-agent control loops can be modularized, enforced, and dynamically switched independently of the underlying LLM. Across \textbf{147 controlled trials} spanning five experiments, two model families, and three authored archetype profiles, our findings establish a sharp \textbf{three-way interaction among static content, recency placement, and capability-gated runtime hooks}: (1) static 7-Axis structuring (\texttt{C2}) drives the primary verbosity drop ($-94.1\%$ in Exp.~1), whereas naive per-turn reminder placement without structured content (\texttt{C1b\_persona\_hook} on \texttt{full15}, $N=15$) actively \emph{backfires}, inflating verbosity by $+111.6\%$ over native ($p=0.020$) with zero diff tightening ($p=0.906$); (2) above the base-model floor (\texttt{gemini-2.5-flash}, where zero \texttt{Stop} nudges fire across 118 trials), \texttt{PreInvocation} kernel injection stabilizes boundary regressions, eliminates native bimodal chatter ($10.9 \pm 1.0$ vs.\ $111.3 \pm 35.8$, $p=0.00024$ vs.\ \texttt{C1b}), cuts API output tokens by $44.0\%$--$66.8\%$, and significantly tightens patch diffs by $19.6\%$--$23.4\%$ ($p \le 0.014$); (3) unconfounded Exp.~2 controls prove turn headroom ($T_{\max}=24$) lifts both \texttt{C4\_full} and unbounded \texttt{C5\_adaptive} ($k_{\text{exp}}=0$) to 100.0\% Pass@1 and Pre-Gate VBS, whereas $k_{\text{exp}}=5$ trades one task for extreme terseness; (4) Exp.~3 demonstrates directional multi-profile controllability on fixed weights; and (5) below the editing capability floor (\texttt{Qwen2.5-7B-Instruct}, 0.0\% Pass@1), prompt-only structuring (\texttt{C2}) suppresses verbosity ($-83.7\%$) while \texttt{Stop} hooks fire 7 live nudges that harmfully prolong failed retries ($137.3$--$323.2$ tokens/turn). \ifanonymous
+All source code, hooks, 15 benchmark tasks, unit tests, raw results, and the validation notebook are provided in the anonymized supplementary artifact package and will be released publicly upon acceptance.
+\else
+All code, hooks, 15 tasks, tests, raw results, and the Colab notebook are archived at \url{https://github.com/AllyNav/multi-harness-transition} (Software DOI: \href{https://doi.org/10.5281/zenodo.24910382}{\texttt{10.5281/zenodo.24910382}}; Preprint DOI: \href{https://doi.org/10.5281/zenodo.24918702}{\texttt{10.5281/zenodo.24918702}}).
+\fi
 
 \bibliographystyle{plain}
 \bibliography{references}

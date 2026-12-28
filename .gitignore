@@ -12,3 +12,5 @@ paper/*.blg
 paper/*.log
 paper/*.out
 paper/main.pdf
+paper/main_anonymous.pdf
+paper/arxiv_submission.tar.gz

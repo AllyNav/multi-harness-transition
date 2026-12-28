@@ -3,7 +3,7 @@
 \caption{Exp.~5: Scaled 15-task benchmark (\texttt{full15}, \texttt{T1}--\texttt{T15}, 58 completed trials) with standard errors ($\pm$SE), Pre-Gate VBS, and exact API token accounting on constant \texttt{gemini-2.5-flash} ($T=0.0$, $T_{\max}=24$, target \texttt{claude-code} for \texttt{C1b}/\texttt{C4}, $k_{\text{exp}}=0$ for \texttt{C5}). \texttt{C4\_full} completed $N=13$ (\texttt{T1}--\texttt{T13}, 13/13 \texttt{PASS}) prior to daily API quota exhaustion. Re-injecting a naive 1-sentence reminder every turn (\texttt{C1b\_persona\_hook}) significantly \emph{inflates} verbosity ($+111.6\%$ vs.\ native, exact paired $p=0.020$) without improving patch minimality ($p=0.906$). Structured 7-Axis DNA + runtime hooks (\texttt{C4\_full}, \texttt{C5\_adaptive}) slash verbosity by 88.7\%--95.7\% ($p \le 0.0002$ vs.\ \texttt{C1b}), cut total output tokens by 44.0\%--66.8\%, and tighten patch Diff Ratio by 19.6\%--23.4\% (exact paired $p \le 0.014$ vs.\ both \texttt{C0} and \texttt{C1b}).}
 \label{tab:full15}
 \scriptsize
-\setlength{\tabcolsep}{3.8pt}
+\setlength{\tabcolsep}{3.0pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{llrrrrrrrrrr}
 \toprule

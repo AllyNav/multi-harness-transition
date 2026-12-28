@@ -175,6 +175,7 @@ Harness Shift ships with a controlled 6-condition ablation framework (`C0_native
 - **Google Colab Notebook:** [`eval/colab_eval.ipynb`](./eval/colab_eval.ipynb) ([Open in Google Colab](https://colab.research.google.com/github/AllyNav/multi-harness-transition/blob/main/eval/colab_eval.ipynb), supports Gemini API and local `vLLM` on Colab Pro L4/A100 GPUs).
 - **Benchmark Runner:** [`eval/run_benchmark.py`](./eval/run_benchmark.py) (generates JSONL trajectories, Pass@1, RBW, VBS, RBE, Diff Ratio, Drift $\Delta$, and `table_ablation.tex`).
 - **LaTeX Paper:** [`paper/main.tex`](./paper/main.tex) (Overleaf- and arXiv-ready manuscript with native vector TikZ figures and full results in `paper/results/`).
+- **Complete Beginner-to-Conference Guide & Q&A:** [`docs/PAPER_COMPLETE_GUIDE.md`](./docs/PAPER_COMPLETE_GUIDE.md) (zero-prerequisites student primer, visual Mermaid diagrams, 147-trial walkthrough, 22 conference defense Q&As, 8-slide presentation blueprint, and A–Z glossary).
 
 ### Citation (BibTeX)
 
