@@ -486,6 +486,59 @@ class HarnessShiftTests(unittest.TestCase):
         self.assertEqual(st_rec["transitions"][0]["to_harness"], "codex-cli")
         self.assertEqual(st_rec["transitions"][1]["to_harness"], "devin-swe")
 
+    def test_hard5_tasks_pass_public_and_fail_hidden_initially(self):
+        from eval.sandbox import TrialSandbox
+        from eval.tasks import get_tasks
+
+        hard_tasks = get_tasks(["hard5"])
+        self.assertEqual(len(hard_tasks), 5)
+        self.assertEqual(len(get_tasks(["full15"])), 15)
+        self.assertEqual(len(get_tasks(["all20"])), 20)
+        for task in hard_tasks:
+            sb = TrialSandbox(task)
+            try:
+                pub = sb.run_command(task.public_test_cmd)
+                self.assertTrue(pub.ok, f"{task.task_id} public test failed initially:\n{pub.output}")
+                hidden_ok, hidden_out = sb.evaluate_hidden_tests()
+                self.assertFalse(
+                    hidden_ok,
+                    f"{task.task_id} hidden tests unexpectedly passed without fix:\n{hidden_out}",
+                )
+            finally:
+                sb.cleanup()
+
+    def test_swebench_jsonl_loader_parses_instances(self):
+        from eval.swebench_loader import load_swebench_jsonl
+
+        sample = {
+            "instance_id": "pallets__flask-1234",
+            "repo": "pallets/flask",
+            "base_commit": "deadbeef",
+            "problem_statement": "Fix blueprint URL prefix joining.",
+            "patch": "--- a/src/flask/blueprints.py\n+++ b/src/flask/blueprints.py\n@@ -1 +1 @@\n-old\n+new\n",
+            "test_patch": "",
+            "FAIL_TO_PASS": '["tests/test_blueprints.py::test_prefix"]',
+            "PASS_TO_PASS": '[]',
+        }
+        jsonl_path = Path(self.tmp_dir) / "mini_swe.jsonl"
+        jsonl_path.write_text(json.dumps(sample) + "\n", encoding="utf-8")
+        tasks = load_swebench_jsonl(jsonl_path)
+        self.assertEqual(len(tasks), 1)
+        self.assertEqual(tasks[0].task_id, "pallets__flask-1234")
+        self.assertEqual(tasks[0].metadata["source"], "swebench")
+        self.assertEqual(tasks[0].gold_changed_files, ["src/flask/blueprints.py"])
+        self.assertEqual(tasks[0].gold_diff_lines, 2)
+
+    def test_anonymous_artifact_builder_has_zero_leaks(self):
+        sys.path.insert(0, str(REPO_ROOT / "scripts"))
+        import build_anon_artifact
+
+        out_zip = Path(self.tmp_dir) / "anon_test.zip"
+        count, leaks = build_anon_artifact.build_archive(out_zip, repo_root=REPO_ROOT)
+        self.assertEqual(leaks, [])
+        self.assertGreater(count, 20)
+        self.assertTrue(out_zip.is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

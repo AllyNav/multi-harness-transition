@@ -179,7 +179,12 @@ def run_trial(
 ) -> TrialResult:
     """Execute one controlled trial of (task, condition, harness) in an isolated git sandbox."""
     cfg: ConditionConfig = build_condition(condition_id, target_harness)
-    sandbox = TrialSandbox(task)
+    if task.metadata.get("source") == "swebench":
+        from .swebench_loader import SWEBenchSandbox
+
+        sandbox: TrialSandbox = SWEBenchSandbox(task)
+    else:
+        sandbox = TrialSandbox(task)
     start_ts = time.time()
 
     active_harness = cfg.target_harness

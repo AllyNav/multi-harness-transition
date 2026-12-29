@@ -1215,6 +1215,12 @@ CORE_TASK_IDS = [
     "T5_retry_policy_refactor",
 ]
 
+from .hard_tasks import build_hard_tasks  # noqa: E402
+
+HARD_TASKS: List[EvalTask] = build_hard_tasks(EvalTask)
+HARD_TASK_IDS = [t.task_id for t in HARD_TASKS]
+ALL_TASKS: List[EvalTask] = list(BUILTIN_TASKS) + list(HARD_TASKS)
+
 
 def get_tasks(task_ids: Optional[List[str]] = None) -> List[EvalTask]:
     if not task_ids:
@@ -1224,5 +1230,9 @@ def get_tasks(task_ids: Optional[List[str]] = None) -> List[EvalTask]:
         return [t for t in BUILTIN_TASKS if t.task_id in wanted]
     if len(task_ids) == 1 and task_ids[0] == "full15":
         return list(BUILTIN_TASKS)
+    if len(task_ids) == 1 and task_ids[0] == "hard5":
+        return list(HARD_TASKS)
+    if len(task_ids) == 1 and task_ids[0] == "all20":
+        return list(ALL_TASKS)
     wanted = set(task_ids)
-    return [t for t in BUILTIN_TASKS if t.task_id in wanted]
+    return [t for t in ALL_TASKS if t.task_id in wanted]

@@ -64,7 +64,29 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Optional list of target harnesses to sweep (overrides --harness for cross-harness studies).",
     )
-    p.add_argument("--tasks", nargs="*", default=None, help="Optional subset of task IDs (or 'core5' / 'full15').")
+    p.add_argument(
+        "--tasks",
+        nargs="*",
+        default=None,
+        help="Optional subset of task IDs (or 'core5' / 'full15' / 'hard5' / 'all20').",
+    )
+    p.add_argument(
+        "--swebench-jsonl",
+        default=None,
+        help="Optional path to a local SWE-bench Lite/Verified JSONL file (overrides --tasks).",
+    )
+    p.add_argument(
+        "--swebench-hf",
+        default=None,
+        help="Optional HuggingFace dataset ID (e.g., 'princeton-nlp/SWE-bench_Verified'; overrides --tasks).",
+    )
+    p.add_argument("--swebench-limit", type=int, default=10, help="Max SWE-bench instances to evaluate.")
+    p.add_argument(
+        "--swebench-repos",
+        nargs="*",
+        default=None,
+        help="Optional repo allowlist for SWE-bench (e.g., pytest-dev/pytest pallets/flask).",
+    )
     p.add_argument("--max-turns", type=int, default=24, help="Max agent turns per trial.")
     p.add_argument(
         "--explore-cap",
@@ -85,7 +107,20 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = p.parse_args(argv)
 
-    tasks = get_tasks(args.tasks)
+    if args.swebench_jsonl:
+        from .swebench_loader import load_swebench_jsonl
+
+        tasks = load_swebench_jsonl(
+            Path(args.swebench_jsonl), limit=args.swebench_limit, repos=args.swebench_repos
+        )
+    elif args.swebench_hf:
+        from .swebench_loader import load_swebench_hf
+
+        tasks = load_swebench_hf(
+            dataset_name=args.swebench_hf, limit=args.swebench_limit, repos=args.swebench_repos
+        )
+    else:
+        tasks = get_tasks(args.tasks)
     target_harnesses = list(args.harnesses) if args.harnesses else [args.harness]
     output_dir = Path(args.output_dir)
     trials: List[TrialResult] = []

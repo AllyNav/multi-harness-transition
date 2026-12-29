@@ -1,0 +1,115 @@
+% Official ASE 2027 Research Papers Track Submission (ACM sigconf template)
+% Page limit: up to 11 pages main text + up to 2 extra pages strictly for
+% Data Availability statement and References.
+%
+% Default build: Double-anonymous review (\documentclass[sigconf,review,anonymous]{acmart})
+% Camera-ready build: compile with \def\CAMERAREADY{1}
+
+\newif\ifcameraready
+\ifdefined\CAMERAREADY
+  \camerareadytrue
+\else
+  \camerareadyfalse
+\fi
+
+\ifcameraready
+  \documentclass[sigconf]{acmart}
+\else
+  \documentclass[sigconf,review,anonymous]{acmart}
+  \settopmatter{printacmref=false}
+  \renewcommand\footnotetextcopyrightpermission[1]{}
+\fi
+
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{listings}
+\usepackage{enumitem}
+
+% Allow clean line breaks in long monospace identifiers in narrow 2-column acmart layout
+\setlength{\emergencystretch}{2em}
+\let\hsOrigUnderscore\_
+\renewcommand{\_}{\ifmmode\hsOrigUnderscore\else\hsOrigUnderscore\allowbreak\fi}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!5}
+}
+
+\acmConference[ASE '27]{42nd IEEE/ACM International Conference on Automated Software Engineering}{October 24--28, 2027}{El Paso, TX, USA}
+\acmYear{2027}
+
+\begin{document}
+
+\title[Harness Shift]{Harness Shift: Decoupling Cognitive Control Loops from Coding Agents via Declarative 7-Axis Specifications and Phase-Adaptive Runtime Switching}
+
+\ifcameraready
+\author{Arunav Ghosh}
+\affiliation{%
+  \institution{Indian Institute of Technology Madras}
+  \city{Chennai}
+  \country{India}
+}
+\email{22f3001699@ds.study.iitm.ac.in}
+\else
+\author{Anonymous Author(s)}
+\affiliation{%
+  \institution{Double-Anonymous Submission}
+  \country{ASE 2027 Research Papers Track}
+}
+\email{anonymous@submission.invalid}
+\fi
+
+\begin{abstract}
+Why do autonomous coding agents built on frontier LLMs with similar static coding scores exhibit radically different operational profiles, edit granularities, and token footprints? We argue that a coding agent is a three-layer cognitive-execution system: base model inductive biases, a surrounding harness control loop, and runtime enforcement invariants. Naive ``act like X'' persona prompts decay within a few tool calls as host-model priors reassert themselves and tool outputs dilute early instructions via context entropy.
+
+We present \textbf{Harness Shift} (\texttt{harness-shift}), a declarative, hook-enforced meta-harness adapter that decouples cognitive control loops from host models. Harness Shift encodes target archetypes via a modular \textbf{7-Axis Harness DNA} schema, explicit \textbf{Host-Model Counterweights}, and a canonical \textbf{Tool-Primitive Translation Layer}. Fail-open lifecycle hooks inject a compact ($\le 160$-token) \textbf{Runtime Kernel} at the recency edge on every \texttt{PreInvocation}, track dirty edits via \texttt{PostToolUse}, enforce bounded verification at \texttt{Stop}, and orchestrate \textbf{Phase-Adaptive Meta-Routing} (\texttt{explore} $\rightarrow$ \texttt{implement} $\rightarrow$ \texttt{recover}) via one-shot \textit{Context Handoff Boundaries}. Across \textbf{147 isolated git-sandbox trials} spanning five experiments, two model families (\texttt{gemini-2.5-flash} and \texttt{Qwen2.5-7B-Instruct}), and three authored archetype profiles (\texttt{codex-cli}, \texttt{claude-code}, \texttt{devin-swe}), our ablations uncover a sharp \textbf{three-way interaction among static content, recency placement, and capability-gated runtime hooks}: (1) static 7-Axis structuring (\texttt{C2}) drives the bulk of verbosity suppression ($-94.1\%$ vs.\ Turn-1 persona in Exp.~1), whereas naive per-turn reminder placement without structured content (\texttt{C1b\_persona\_hook} on \texttt{full15}, $N=15$) actively \emph{backfires}, inflating verbosity by $+111.6\%$ over native ($235.4 \pm 43.3$ vs.\ $111.3 \pm 35.8$, exact paired $p=0.020$) with zero diff tightening ($p=0.906$); (2) above the base-model floor (\texttt{gemini-2.5-flash}, where zero \texttt{Stop} nudges ever fire across 118 trials), \texttt{PreInvocation} kernel reinforcement acts as a boundary stabilizer, repairing \texttt{C3}'s late-turn reversion and \texttt{T2} ceiling failure while collapsing \texttt{full15} verbosity to $10.9 \pm 1.0$ (\texttt{C4\_full}, $-95.7\%$ vs.\ \texttt{C1b}, $p=0.00024$; $36\times$--$43\times$ tighter SE), cutting API output tokens by $44.0\%$--$66.8\%$, and tightening patch diffs by $19.6\%$--$23.4\%$ ($p \le 0.014$); (3) unconfounded factorial controls at $T_{\max}=24$ show turn headroom alone lifts both \texttt{C4\_full} and unbounded \texttt{C5\_adaptive} ($k_{\text{exp}}=0$) to 100.0\% Pass@1 and Pre-Gate VBS, whereas $k_{\text{exp}}=5$ trades one task for extreme terseness; and (4) below the editing capability floor (\texttt{Qwen2.5-7B-Instruct}, 0.0\% Pass@1), prompt-only structuring (\texttt{C2}) suppresses verbosity ($-83.7\%$) while runtime \texttt{Stop} hooks fire 7 live nudges that harmfully prolong failed retries and re-inflate prose ($137.3$--$323.2$ tokens/turn).
+\end{abstract}
+
+\begin{CCSXML}
+<ccs2012>
+ <concept>
+  <concept_id>10011007.10011074.10011092</concept_id>
+  <concept_desc>Software and its engineering~Software development techniques</concept_desc>
+  <concept_significance>500</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>10011007.10011074.10011099.10011102</concept_id>
+  <concept_desc>Software and its engineering~Software defect analysis</concept_desc>
+  <concept_significance>300</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>10010147.10010178.10010219</concept_id>
+  <concept_desc>Computing methodologies~Distributed artificial intelligence</concept_desc>
+  <concept_significance>300</concept_significance>
+ </concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Software and its engineering~Software development techniques}
+\ccsdesc[300]{Software and its engineering~Software defect analysis}
+\ccsdesc[300]{Computing methodologies~Distributed artificial intelligence}
+
+\keywords{Autonomous Coding Agents, Agent Harnesses, Runtime Lifecycle Hooks, Context Drift, Software Engineering Automation, Phase-Adaptive Routing}
+
+\maketitle
+
+\input{body.tex}
+
+% ============================================================================
+% Mandatory ASE 2027 Data Availability Statement (excluded from 11-page main
+% text limit; counts within the 2 extra pages reserved for References & Data
+% Availability).
+\section*{Data Availability}
+\ifcameraready
+All source code, zero-dependency lifecycle hooks, 7-Axis harness playbooks, isolated git-sandbox evaluation scripts, benchmark tasks, unit tests, raw trial JSONL trajectories, summary statistics, and the Google Colab validation notebook are permanently archived at \url{https://github.com/AllyNav/multi-harness-transition} (Software DOI: \href{https://doi.org/10.5281/zenodo.24910382}{\texttt{10.5281/zenodo.24910382}}; Preprint DOI: \href{https://doi.org/10.5281/zenodo.24918702}{\texttt{10.5281/zenodo.24918702}}) under the MIT license.
+\else
+To support open science and full reproducibility while strictly preserving double-anonymous review, a complete replication package---scrubbed of author identities, affiliations, repository identifiers, and version-control history---is provided as supplementary material alongside this submission. The package includes all zero-dependency Python lifecycle hooks (\texttt{hooks/}), declarative 7-Axis harness playbooks (\texttt{skills/}), the isolated git-sandbox evaluation framework and benchmark tasks (\texttt{eval/}), the automated unit test suite (\texttt{tests/}), all raw JSONL trajectories and summary tables (\texttt{paper/results/}), and the Google Colab execution notebook. Upon acceptance, the full repository and permanent archival DOI will be released under an open-source MIT license.
+\fi
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}
