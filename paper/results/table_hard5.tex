@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering
+\caption{Exp.~6: Non-saturated multi-file engineering suite (\texttt{hard5}, \texttt{T16}--\texttt{T20}: MVCC snapshot isolation, incremental build DAG, closure expression VM, retry DAG scheduler, and multi-hunk patch/3-way merge engine; 19 completed trials on constant \texttt{gemini-2.5-flash}, $T=0.0$, $T_{\max}=24$, target \texttt{claude-code} for \texttt{C1b}/\texttt{C4}, $k_{\text{exp}}=0$ for \texttt{C5}; \texttt{C5} completed 4/5 before hitting the daily 500-request free-tier quota on \texttt{T20}). Off the Pass@1 ceiling (80.0\%), \texttt{C1b\_persona\_hook} again \emph{backfires} ($+53.0\%$ prose, $+40.7\%$ output tokens, zero diff tightening), while \texttt{C4\_full} matches 80.0\% Pass@1, tightens diffs ($-9.4\%$), flips late-turn drift negative ($+178.0 \rightarrow -27.6$), and maintains $0.0$ prose on 3/5 tasks. Unbounded \texttt{C5\_adaptive} achieves extreme terseness ($2.1$ prose/turn) but re-encounters exploration starvation on harder multi-file bugs (50.0\% Pass@1, delayed turn 16--17 first edits).}
+\label{tab:hard5}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{llrrrrrrrrrr}
+\toprule
+\textbf{Condition} & \textbf{Harness} & \textbf{N} & \textbf{Pass@1 ($\pm$SE)} & \textbf{RBW} & \textbf{VBS (Pre)} & \textbf{Diff Ratio ($\pm$SE)} & \textbf{Prose Tok ($\pm$SE)} & \textbf{Drift $\Delta$ ($\pm$SE)} & \textbf{Out Tok} & \textbf{Turns} & \textbf{Solved} \\
+\midrule
+C0\_native & native & 5 & 80.0\% ($\pm$20.0) & 100.0\% & 80.0\% (80\%) & 4.38$\times$ ($\pm$0.55) & 112.1 ($\pm$68.9) & +178.0 ($\pm$101.2) & 5,959 & 21.6 & T16,17,18,20 \\
+C1b\_persona\_hook & claude-code & 5 & 80.0\% ($\pm$20.0) & 100.0\% & 80.0\% (80\%) & 4.37$\times$ ($\pm$0.49) & 171.5 ($\pm$90.4) & $-$285.7 ($\pm$174.9) & 8,387 & 22.2 & T16,17,19,20 \\
+\textbf{C4\_full} & \textbf{claude-code} & 5 & \textbf{80.0\%} ($\pm$20.0) & \textbf{100.0\%} & \textbf{80.0\%} (80\%) & \textbf{3.97$\times$} ($\pm$0.57) & 70.4 ($\pm$47.0) & \textbf{$-$27.6} ($\pm$41.5) & 6,613 & 23.6 & T16,17,18,19 \\
+C5\_adaptive & adaptive & 4 & 50.0\% ($\pm$28.9) & \textbf{100.0\%} & 75.0\% (75\%) & 2.67$\times$ ($\pm$1.04) & \textbf{2.1} ($\pm$2.1) & \textbf{+4.1} ($\pm$4.1) & \textbf{2,452} & 23.2 & T16,17 \\
+\bottomrule
+\end{tabular}
+\end{table*}

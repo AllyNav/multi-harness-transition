@@ -159,23 +159,25 @@ When installed as a plugin (`--plugin`), `hooks.json` activates three lightweigh
 
 ---
 
-## Research Paper & Empirical Validation (84 Isolated Trials)
+## Research Paper & Empirical Validation (187 Isolated Trials)
 
-Harness Shift ships with a controlled 6-condition ablation framework (`C0_native` through `C5_adaptive`), a 15-task multi-file Python SWE benchmark suite (`eval/tasks.py`), and a publication-ready two-column LaTeX research manuscript ([`paper/main.tex`](./paper/main.tex)):
+Harness Shift ships with a controlled 8-condition ablation framework (`C0_native` through `C5_adaptive`, including `C1b_persona_hook` and `C3b_kernel_only`), a 20-task multi-file Python SWE benchmark suite (`core5`, `full15`, and non-saturated `hard5` in `eval/tasks.py` & `eval/hard_tasks.py`), an optional SWE-bench adapter (`eval/swebench_loader.py`), and a publication-ready two-column LaTeX research manuscript ([`paper/main.tex`](./paper/main.tex)):
 
 ### Headline Empirical Results (Holding Base LLM Strictly Constant)
 
 | Study | Model / Setup | Key Empirical Finding |
 | :--- | :--- | :--- |
-| **Exp. 1: 6-Condition Ablation (30 trials)** | `gemini-2.5-flash` (`T_max=16`) | Naive persona (`C1_persona`) drifted **worse than native** (`+146.0` vs `+124.5`), while `C4_full` preserved **100.0% Pass@1** with **-98.8% verbosity** (`232.9 -> 2.8`) and **-95.7% drift** (`+5.3`). |
-| **Exp. 2: Bounded Exploration Fix (10 trials)** | `gemini-2.5-flash` (`T_max=24`, `k_exp=5`) | Lifted `C4_full` VBS from **60.0% to 100.0%**, doubled `C5_adaptive` Pass@1 & VBS (**40.0% to 80.0%**), and preserved **28.2% tighter diffs** (`2.42x` vs `3.37x`) and **5.1x lower verbosity** than static `C4_full`. |
-| **Exp. 3: Cross-Harness Signatures (15 trials)** | `gemini-2.5-flash` (`C4_full`, 3 harnesses) | Induced distinct profiles on identical weights: `codex-cli` fastest (`16.6` turns, 100% Pass@1), `claude-code` 16.1% tighter diffs (`2.97x`, `7.7` prose tok, 100% Pass@1), `devin-swe` repro-first standalone tests (`24.0` turns, 80% Pass@1). |
-| **Exp. 4: Open-Weights Study (29 trials)** | `Qwen/Qwen2.5-7B-Instruct` (NVIDIA L4 `vLLM`) | Replicated verbosity/drift suppression (`-83.7%` / `-81.4%` in `C2`), fired **7 live `Stop` verification nudges** and **8 live harness transitions**, and characterized the 7B exact-edit capability floor. |
+| **Exp. 1: 6-Condition Ablation (30 trials)** | `gemini-2.5-flash` (`T_max=16`, `core5`) | Naive persona (`C1_persona`) drifted **worse than native** (`+146.0` vs `+124.5`), while `C4_full` preserved **100.0% Pass@1** with **-98.8% verbosity** (`232.9 -> 2.8`) and **-95.7% drift** (`+5.3`). |
+| **Exp. 2: Turn-Budget vs. Exploration Cap (15 trials)** | `gemini-2.5-flash` (`T_max=24`, `k_exp in {0,5}`) | Unconfounded turn headroom (`T_max=24, k_exp=0`) lifted both `C4_full` and `C5_adaptive` to **100.0% Pass@1 & Pre-Gate VBS**; `k_exp=5` trades 1 task for **-76.7% lower verbosity** (`2.7`). |
+| **Exp. 3: Cross-Harness Signatures (15 trials)** | `gemini-2.5-flash` (`C4_full`, 3 harnesses) | Induced distinct directional profiles on identical weights: `codex-cli` fastest (`16.6` turns, 100% Pass@1), `claude-code` tighter diffs (`2.97x`, `7.6` prose tok, 100% Pass@1), `devin-swe` repro-first standalone tests (`24.0` turns, 80% Pass@1). |
+| **Exps. 4 & 7: Open-Weights Capability Floor (48 trials)** | `Qwen2.5-7B` (L4) & `Qwen2.5-14B` (A100 `vLLM`) | Both 7B and 14B sit below the exact-edit floor (`0.0%` Pass@1); `C1b` still **backfires (+59.4% prose on 14B)** while runtime hooks fire **13 live `Stop` nudges** and **14 transitions**, lifting 14B RBW (`62.5% -> 85.0%`) and VBS (`25.0% -> 60.0%`). |
+| **Exp. 5: Complete 15-Task Benchmark (60 trials)** | `gemini-2.5-flash` (`full15`, `N=15`/cond.) | Naive per-turn reminders (`C1b`) **backfire (+111.6% verbosity, p=0.020)**; `C4_full` slashes verbosity to **`10.0 ± 1.1` (-95.8% vs `C1b`, 32x–39x tighter SE)**, cuts output tokens by **46.9%–65.7%**, and tightens diffs by **20.4%–23.4% (`p <= 0.014`)**. |
+| **Exp. 6: Non-Saturated Multi-File Suite (19 trials)** | `gemini-2.5-flash` (`hard5`: `T16`–`T20`) | Off Pass@1 ceiling (**80.0%**), `C1b` again backfires (**+53.0% prose, +40.7% output tokens**), `C4_full` matches **80.0% Pass@1** with **-9.4% tighter diffs** & negative drift (`-27.6`), and `C5_adaptive` exposes exploration starvation re-emergence (`50.0%`). |
 
-- **Google Colab Notebook:** [`eval/colab_eval.ipynb`](./eval/colab_eval.ipynb) ([Open in Google Colab](https://colab.research.google.com/github/AllyNav/multi-harness-transition/blob/main/eval/colab_eval.ipynb), supports Gemini API and local `vLLM` on Colab Pro L4/A100 GPUs).
+- **Google Colab Notebook:** [`eval/colab_eval.ipynb`](./eval/colab_eval.ipynb) ([Open in Google Colab](https://colab.research.google.com/github/AllyNav/multi-harness-transition/blob/main/eval/colab_eval.ipynb), supports Gemini API, OpenAI-compatible APIs, and local `vLLM` on Colab Pro L4/A100 GPUs).
 - **Benchmark Runner:** [`eval/run_benchmark.py`](./eval/run_benchmark.py) (generates JSONL trajectories, Pass@1, RBW, VBS, RBE, Diff Ratio, Drift $\Delta$, and `table_ablation.tex`).
-- **LaTeX Paper:** [`paper/main.tex`](./paper/main.tex) (Overleaf- and arXiv-ready manuscript with native vector TikZ figures and full results in `paper/results/`).
-- **Complete Beginner-to-Conference Guide & Q&A:** [`docs/PAPER_COMPLETE_GUIDE.md`](./docs/PAPER_COMPLETE_GUIDE.md) (zero-prerequisites student primer, visual Mermaid diagrams, 147-trial walkthrough, 22 conference defense Q&As, 8-slide presentation blueprint, and A–Z glossary).
+- **LaTeX Paper:** [`paper/main.tex`](./paper/main.tex) (arXiv-ready preprint) and [`paper/ase2027.tex`](./paper/ase2027.tex) (`acmart` double-anonymous submission sharing `paper/body.tex`, with vector TikZ figures and raw summaries in `paper/results/`).
+- **Complete Beginner-to-Conference Guide & Q&A:** [`docs/PAPER_COMPLETE_GUIDE.md`](./docs/PAPER_COMPLETE_GUIDE.md) (zero-prerequisites student primer, visual Mermaid diagrams, conference defense Q&As, 8-slide presentation blueprint, and A–Z glossary).
 
 ### Citation (BibTeX)
 

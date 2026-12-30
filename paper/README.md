@@ -1,6 +1,6 @@
 # Harness Shift Research Paper (`paper/`)
 
-This directory holds the LaTeX manuscript sources, BibTeX bibliography, vector TikZ figures, and empirical result tables for **Harness Shift: Decoupling Cognitive Control Loops from Coding Agents via Declarative 7-Axis Specifications and Phase-Adaptive Runtime Switching** (147 trials across 5 experiments in the current v2.2 baseline, plus ASE 2027 expansion infrastructure).
+This directory holds the LaTeX manuscript sources, BibTeX bibliography, vector TikZ figures, and empirical result tables for **Harness Shift: Decoupling Cognitive Control Loops from Coding Agents via Declarative 7-Axis Specifications and Phase-Adaptive Runtime Switching** (**187 controlled isolated git-sandbox trials across 7 experiments, 20 benchmark tasks, and 3 model scales**).
 
 Both the **ASE 2027 Research Papers Track** submission (`ase2027.tex`) and the **arXiv / Zenodo preprint** (`main.tex`) share a single source of truth for Sections 1–8 (`body.tex`), ensuring zero prose or metric drift while strictly separating venue formatting per ASE 2027's preprint policy.
 

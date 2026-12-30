@@ -1,10 +1,10 @@
 \begin{table}[t]
 \centering
-\caption{Task-level hidden-test outcome matrix across core-slice Exps.~1--4 (89 trials; \texttt{T1}--\texttt{T5}) and Exp.~5 (\texttt{full15}, 58 trials; \texttt{T1}--\texttt{T15}, 147 trials total). \checkmark\ denotes \texttt{PASS}; $\times$ denotes \texttt{FAIL}; $\circ$ denotes one socket timeout. In Exp.~5, \texttt{C0\_native} (15/15), \texttt{C1b\_persona\_hook} (15/15), and \texttt{C4\_full} (13/13 on \texttt{T1}--\texttt{T13}) passed every attempted task; \texttt{C5\_adaptive} solved 14/15 (failing only \texttt{T9} at turn~24).}
+\caption{Task-level hidden-test outcome matrix across core-slice Exps.~1--4 \& 7 (108 trials; \texttt{T1}--\texttt{T5}); Exp.~5 (\texttt{full15}, 60 trials; \texttt{T1}--\texttt{T15}) and Exp.~6 (\texttt{hard5}, 19 trials; \texttt{T16}--\texttt{T20}) bring the total to \textbf{187 trials}. \checkmark\ denotes \texttt{PASS}; $\times$ denotes \texttt{FAIL}; $\circ$ denotes one timeout/context-limit error. In Exp.~5, \texttt{C0\_native} (15/15) and \texttt{C1b\_persona\_hook} (15/15) passed all tasks, while \texttt{C4\_full} (14/15, \texttt{T14} at turn~24) and \texttt{C5\_adaptive} (14/15, \texttt{T9} at turn~24) matched at 93.3\%.}
 \label{tab:task_matrix}
 \scriptsize
-\setlength{\tabcolsep}{3.4pt}
-\renewcommand{\arraystretch}{1.07}
+\setlength{\tabcolsep}{3.1pt}
+\renewcommand{\arraystretch}{1.06}
 \begin{tabular}{llcccccr}
 \toprule
 \textbf{Exp.} & \textbf{Condition / Profile} & \textbf{T1} & \textbf{T2} & \textbf{T3} & \textbf{T4} & \textbf{T5} & \textbf{Solved} \\
@@ -26,6 +26,8 @@
 \midrule
 4 & Qwen-7B: C0\_native & $\times$ & $\circ$ & $\times$ & $\times$ & $\times$ & 0/4 \\
 4 & Qwen-7B: C1\_persona--C5\_adaptive & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & 0/25 \\
+7 & Qwen-14B: C0\_native & $\times$ & $\times$ & $\circ$ & $\times$ & $\times$ & 0/4 \\
+7 & Qwen-14B: C1b, C4\_full, C5\_adaptive & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & 0/15 \\
 \bottomrule
 \end{tabular}
 \end{table}
